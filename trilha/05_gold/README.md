@@ -12,6 +12,7 @@
 
 - [Aula 08 -  Zonas  e Camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo)
 - [Aula 14 - DBT](https://www.youtube.com/watch?v=EOar4HHU7wM)
+- [Modelagem Dimensional  Contexto e Evolução dos Dados](https://www.youtube.com/shorts/Pa35qsl8qfw) — corte rápido
 <!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe

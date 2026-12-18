@@ -12,6 +12,7 @@
 
 - [Aula 02 - Governança de Dados](https://www.youtube.com/watch?v=SaSXiymcBUE)
 - [Aula 03 - Ferramentas e metodologia para governança](https://www.youtube.com/watch?v=p-1COTAHoS4)
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk) — corte rápido
 <!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe

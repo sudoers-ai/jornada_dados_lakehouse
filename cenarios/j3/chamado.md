@@ -15,3 +15,11 @@
 3. Confira: `make conferir c=j3`
 
 Compactar junta arquivos pequenos em poucos grandes: os dados não mudam, só a forma de guardar.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [Como Spark Processa Dados  Particionamento é Essencial!](https://www.youtube.com/shorts/0MiaV2wY-gg) — corte rápido
+<!-- videos:fim -->

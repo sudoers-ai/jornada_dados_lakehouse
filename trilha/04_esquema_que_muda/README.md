@@ -11,6 +11,7 @@
 ## 🎬 Vídeos desta etapa
 
 - [Aula 12 - Formatos de Arquivos (Hudi, Delta, Iceberg)](https://www.youtube.com/watch?v=uqm6x2mjJuA)
+- [Contrato de Dados  Evite Problemas e Colabore Melhor](https://www.youtube.com/shorts/34VocKcma38) — corte rápido
 <!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe

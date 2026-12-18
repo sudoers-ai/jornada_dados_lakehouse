@@ -102,3 +102,17 @@ A lista completa: `make ajuda`. O que cada `make` faz em `docker`: [docs/comando
 
 [docs/faq.md](docs/faq.md) tem os tropeços comuns. Termos novos: [docs/glossario.md](docs/glossario.md).
 Um resumo do que conferir antes de pedir ajuda: [docs/checklist.md](docs/checklist.md).
+
+<!-- videos:inicio aprofundar -->
+## Para aprofundar
+
+Aulas e artigos mais longos, para quem quer ir além da trilha.
+
+**Processamento massivo paralelo**
+
+- [Um pouco sobre processamento massivo paralelo](https://medium.com/@aquino.vale/um-pouco-sobre-processamento-massivo-paralelo-5111ea82dfce) — artigo
+
+**A forma do conhecimento**
+
+- [Capítulo 4 — A Forma do Conhecimento: Da Tábua de Argila ao Data Vault](https://medium.com/@aquino.vale/cap%C3%ADtulo-4-a-forma-do-conhecimento-da-t%C3%A1bua-de-argila-ao-data-vault-7ab29ea18c50) — artigo
+<!-- videos:fim aprofundar -->

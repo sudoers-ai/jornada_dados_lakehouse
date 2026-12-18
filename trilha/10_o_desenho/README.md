@@ -12,6 +12,7 @@
 
 - [Aula 17 -  Data Lake vs  DW vs Lake House](https://www.youtube.com/watch?v=fypYvwFgwNQ)
 - [Aula 04 - Data Mesh](https://www.youtube.com/watch?v=NbyxUyfEU-w)
+- [Data Mesh não é só uma moda](https://www.youtube.com/shorts/NBCD5AgqPBs) — corte rápido
 <!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe

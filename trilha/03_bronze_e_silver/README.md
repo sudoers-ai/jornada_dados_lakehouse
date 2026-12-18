@@ -13,6 +13,7 @@
 - [Aula 06 -  Zona Raw](https://www.youtube.com/watch?v=vztJ0ni4oY8)
 - [Aula 07 -  Zonas](https://www.youtube.com/watch?v=MPjxIrXJB6E)
 - [Aula 08 -  Zonas  e Camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo)
+- [ETL ou ELT? A escolha certa faz diferença!](https://www.youtube.com/shorts/mx1U1QcI9pk) — corte rápido
 <!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe

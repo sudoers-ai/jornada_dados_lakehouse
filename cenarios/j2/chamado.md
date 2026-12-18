@@ -15,3 +15,11 @@
 3. Confira: `make conferir c=j2`
 
 Nada de recarregar do zero: o Delta guarda cada versão, e a volta é instantânea.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs) — corte rápido
+<!-- videos:fim -->
