@@ -7,11 +7,13 @@
 | **Notebook** | `notebooks/03_bronze_e_silver.ipynb` |
 | **A prova** | `make conferir e=3` |
 
-## 📺 Antes de começar (opcional)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
 
-- [Zona Raw](https://www.youtube.com/watch?v=vztJ0ni4oY8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
-- [As zonas do data lake](https://www.youtube.com/watch?v=MPjxIrXJB6E&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
-- [Zonas e a camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Aula 06 -  Zona Raw](https://www.youtube.com/watch?v=vztJ0ni4oY8)
+- [Aula 07 -  Zonas](https://www.youtube.com/watch?v=MPjxIrXJB6E)
+- [Aula 08 -  Zonas  e Camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo)
+<!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe
 

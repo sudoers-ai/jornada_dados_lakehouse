@@ -7,9 +7,11 @@
 | **Notebook** | `notebooks/04_esquema_que_muda.ipynb` |
 | **A prova** | `make conferir e=4` |
 
-## 📺 Antes de começar (opcional)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
 
-- [Formatos de tabela: Hudi, Delta e Iceberg](https://www.youtube.com/watch?v=uqm6x2mjJuA&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Aula 12 - Formatos de Arquivos (Hudi, Delta, Iceberg)](https://www.youtube.com/watch?v=uqm6x2mjJuA)
+<!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe
 

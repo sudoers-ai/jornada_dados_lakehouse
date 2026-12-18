@@ -1,0 +1,41 @@
+# videos.yml - videos e cortes do curso de Lakehouse, por etapa, mais os cortes
+# de apoio. So ids: os titulos vem SEMPRE do catalogo (verbatim). Nunca inventar
+# id nem titulo.
+# Gere/confira com: python3 gerar_videos.py [--conferir]
+canal: "@TalkSudoers"
+catalogo: ferramentas/familia/videos/canal_2026-12-18.tsv
+curso_readme: README.md
+etapas_glob: trilha/*/README.md
+chamados_path: cenarios/{c}/chamado.md
+
+# Videos por etapa (o N e a etapa; etapa sem video so nao aparece aqui).
+etapas:
+  1:
+    - 3GlHqI0LP9w
+    - ErSE1YH3oOk
+  2:
+    - BQwbPlHTvFk
+    - oZlhQDpP2o0
+  3:
+    - vztJ0ni4oY8
+    - MPjxIrXJB6E
+    - U2IR65IFoRo
+  4:
+    - uqm6x2mjJuA
+  5:
+    - U2IR65IFoRo
+    - EOar4HHU7wM
+  9:
+    - SaSXiymcBUE
+    - p-1COTAHoS4
+  10:
+    - fypYvwFgwNQ
+    - NbyxUyfEU-w
+
+# Cortes de apoio sobre lakehouse, ELT e modelagem.
+apoio:
+  Lakehouse, ELT e modelagem:
+    - mx1U1QcI9pk
+    - xqwtyWzLCPk
+    - NBCD5AgqPBs
+    - Pa35qsl8qfw

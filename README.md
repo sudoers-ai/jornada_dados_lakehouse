@@ -65,6 +65,19 @@ Cada etapa tem um notebook em `notebooks/` e um roteiro em `trilha/`. A prova de
 
 Comece em **[trilha/01_o_pantano/README.md](trilha/01_o_pantano/README.md)**.
 
+<!-- videos:inicio apoio -->
+## 📚 Material de apoio
+
+Cortes rápidos que ajudam no dia a dia.
+
+**Lakehouse, ELT e modelagem**
+
+- [ETL ou ELT? A escolha certa faz diferença!](https://www.youtube.com/shorts/mx1U1QcI9pk)
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk)
+- [Data Mesh não é só uma moda](https://www.youtube.com/shorts/NBCD5AgqPBs)
+- [Modelagem Dimensional  Contexto e Evolução dos Dados](https://www.youtube.com/shorts/Pa35qsl8qfw)
+<!-- videos:fim apoio -->
+
 ## Os chamados do dia a dia
 
 Terminou a trilha? Os [chamados](cenarios/README.md) são problemas de verdade no seu
