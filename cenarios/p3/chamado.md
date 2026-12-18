@@ -1,6 +1,6 @@
 # O pedido corrigido virou dois no lago
 
-**De:** Caio, do plantão de dados
+**De:** Diego, do plantão de dados
 
 > O sistema da loja corrigiu o status de uns 60 pedidos (coisas que tinham sido
 > marcadas erradas) e reexportou só esses, no lote `chamados/p3/correcao`. Rodei

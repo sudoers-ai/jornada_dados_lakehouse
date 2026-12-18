@@ -1,6 +1,6 @@
 # Entrou lixo na camada limpa
 
-**De:** Lívia, do time de Analytics
+**De:** Bianca, de Dados & BI
 
 > A gente usa a camada limpa (`chamados/p2/silver`) como base de tudo, confiando
 > que só entra pedido válido. Mas apareceram lá pedidos com valor zerado, valor
