@@ -7,7 +7,8 @@ está em `make ajuda`.
 
 | `make` | O que roda, por baixo |
 |---|---|
-| `make subir` | `docker compose up -d --build` + espera + carga do DW |
+| `make instalar` | `docker compose pull` (baixa as imagens da família 2027.1; só na 1ª vez) |
+| `make subir` | `docker compose up -d` + espera + carga do DW |
 | `make status` | lê o estado dos containers e roda o placar da trilha |
 | `make conferir e=N` | `docker compose exec jupyter python -m liga.conferir N` |
 | `make gabarito e=N` | executa o notebook da etapa dentro do jupyter |

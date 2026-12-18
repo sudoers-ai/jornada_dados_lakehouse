@@ -1,6 +1,6 @@
 # O relatório ficou lento: arquivos demais
 
-**De:** Bia, do time de Analytics
+**De:** Bianca, de Dados & BI
 
 > O relatório que lê a gold do chamado (`chamados/j3/gold`) está lento. Fui
 > ver e a tabela tem dezenas de arquivos pequenos, um por dia. Dá para juntar

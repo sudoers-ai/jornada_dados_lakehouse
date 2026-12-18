@@ -1,4 +1,5 @@
 # o trabalho do aluno e o estado, fora do git
+.liga.lock
 .env
 .cenarios.json
 chamados/

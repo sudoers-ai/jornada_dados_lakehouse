@@ -1,6 +1,6 @@
 # Apaguei metade da tabela sem querer
 
-**De:** Rui, do plantão de dados
+**De:** Paulo, da Logística
 
 > Rodei um `DELETE` errado na gold do chamado (`chamados/j2/gold`) e sumiu
 > tudo de SP. O painel já está no ar sem SP. Não recarreguei nada ainda. Dá

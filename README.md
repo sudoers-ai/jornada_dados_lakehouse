@@ -15,6 +15,7 @@ está aqui.
 
 | Serviço | Para quê |
 |---|---|
+| **dados da Liga** | o momento `v1-padrao-2026-09`, congelado e imutável: os mesmos dados em todas as disciplinas |
 | **MinIO** | o armazenamento de objetos: onde vive o lago (as camadas Delta) |
 | **PostgreSQL** | o Data Warehouse (DW): os números **oficiais** do painel, que a sua gold tem que bater |
 | **JupyterLab** | onde você trabalha, com um motor leve de Delta Lake (delta-rs) e DuckDB |
@@ -25,16 +26,24 @@ Nada de cluster: o Delta Lake roda num motor local, que cabe em 8 GB.
 
 - **Docker** instalado e aberto. No Windows, siga o [guia com WSL2](docs/windows.md) primeiro.
 - Um terminal na pasta deste repositório.
+- Cerca de **8 GB de RAM** livres e **~6 GB de disco** (as ferramentas prontas da Jornada e os dados da Liga).
 
-## Subir o ambiente
+## Instalar
+
+Você vai precisar do Docker aberto. Só isso.
 
 ```bash
 make verificar     # confere Docker, portas (9340-9343) e memória
-make subir         # sobe os 3 serviços e carrega o DW na primeira vez (pode demorar no 1o build)
+make instalar      # baixa as ferramentas prontas da Jornada (só na primeira vez; depois ficam guardadas no seu computador)
+make subir         # liga tudo e deixa o ambiente pronto com os dados da Liga
 ```
 
 Ao terminar, `make subir` mostra os endereços. Abra o **JupyterLab** e comece a trilha.
 Voltando depois? `make status` mostra onde você parou.
+
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas.
+> Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os
+> desafios abertos e rode `make atualizar`.
 
 ## A trilha (10 etapas)
 

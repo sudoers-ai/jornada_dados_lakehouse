@@ -1,6 +1,6 @@
 # A gold não bate com o painel
 
-**De:** Marina, do time de Analytics
+**De:** Bianca, de Dados & BI
 
 > A carga da noite rodou duas vezes em alguns dias, e agora o painel de
 > faturamento está mostrando número inflado nesses dias. A gold do chamado está
