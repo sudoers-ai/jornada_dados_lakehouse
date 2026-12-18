@@ -1,4 +1,4 @@
-Rode o script. Ele mostra dois numeros: quantos arquivos `.parquet` estao no
-disco e quantos a versao atual de fato usa. Eles estao bem diferentes. Cada
+Rode o script. Ele mostra dois números: quantos arquivos `.parquet` estão no
+disco e quantos a versão atual de fato usa. Eles estão bem diferentes. Cada
 `overwrite` escreveu arquivos novos e marcou os antigos como removidos, mas os
-arquivos antigos continuam ocupando espaco ate alguem limpar.
+arquivos antigos continuam ocupando espaço até alguém limpar.

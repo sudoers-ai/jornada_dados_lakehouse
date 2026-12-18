@@ -1,4 +1,5 @@
 # 🏞️ Liga Sudoers — Lakehouse, Warehouses & Modern Data Platforms
+<!-- JORNADA_NOME: pendente -->
 
 Um repositório **autocontido**: tudo roda em Docker, com `make`, numa máquina de 8 GB. Você
 não instala nada na sua máquina — nem Spark, nem Delta, nem banco. O passo a passo inteiro

@@ -1,4 +1,4 @@
-Use o merge da tabela Delta, com a correcao como origem (o Delta trabalha com
+Use o merge da tabela Delta, com a correção como origem (o Delta trabalha com
 tabelas Arrow):
 
     import pyarrow as pa

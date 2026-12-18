@@ -1,4 +1,4 @@
-Rode o script: a particao atual e por `dia`. Como ha 90 dias, sao 90 particoes,
-cada uma com pouquissimas linhas, logo arquivos minusculos. Uma consulta por UF
-nao consegue "pular" nenhuma pasta, porque o estado esta espalhado por todas.
+Rode o script: a partição atual é por `dia`. Como há 90 dias, são 90 partições,
+cada uma com pouquíssimas linhas, logo arquivos minúsculos. Uma consulta por UF
+não consegue "pular" nenhuma pasta, porque o estado está espalhado por todas.
 A pergunta: por qual coluna a tabela deveria estar organizada?

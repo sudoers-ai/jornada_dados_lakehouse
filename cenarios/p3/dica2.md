@@ -1,4 +1,4 @@
-O que voce quer e um **upsert**: para o pedido que ja existe, ATUALIZAR; para o
-que nao existe, INSERIR. No Delta isso e a operacao `merge`, casando as duas
+O que você quer é um **upsert**: para o pedido que já existe, ATUALIZAR; para o
+que não existe, INSERIR. No Delta isso é a operação `merge`, casando as duas
 tabelas pela chave `id_pedido`. Simplesmente apagar e reescrever a tabela
-inteira nao vale: a correcao so tem 60 dos pedidos.
+inteira não vale: a correção só tem 60 dos pedidos.

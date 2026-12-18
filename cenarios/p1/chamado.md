@@ -3,12 +3,12 @@
 **De:** Teo, do time de Engenharia de Dados
 
 > O sistema da loja passou a mandar, em cada pedido, o canal da venda (site, app
-> ou loja). Desde entao a carga da bronze (`chamados/p1/pedidos`) parou de rodar:
-> o script `chamados/p1.py` da erro na hora de anexar o lote de hoje. O lote de
-> hoje esta em `chamados/p1/novo_lote`. O painel esta sem os pedidos novos.
-> Faz a carga voltar a entrar, sem perder o que ja estava la?
+> ou loja). Desde então a carga da bronze (`chamados/p1/pedidos`) parou de rodar:
+> o script `chamados/p1.py` dá erro na hora de anexar o lote de hoje. O lote de
+> hoje está em `chamados/p1/novo_lote`. O painel está sem os pedidos novos.
+> Faz a carga voltar a entrar, sem perder o que já estava lá?
 
-**Esta resolvido quando:** a bronze tem o lote antigo e o novo juntos, e o lote de hoje entrou com a coluna canal.
+**Está resolvido quando:** a bronze tem o lote antigo e o novo juntos, e o lote de hoje entrou com a coluna canal.
 
 ## Como resolver
 
@@ -16,4 +16,4 @@
 2. Entenda o que a origem mudou e ajuste o `chamados/p1.py` para o append aceitar.
 3. Confira: `make conferir c=p1`
 
-Nao apague nem reescreva a bronze do zero: o lote antigo (sem a coluna nova) precisa continuar la.
+Não apague nem reescreva a bronze do zero: o lote antigo (sem a coluna nova) precisa continuar lá.
