@@ -67,4 +67,7 @@ artigos_aprofundar:
     - 7ab29ea18c50
   Por que modelar:
     - 359a7df80d80
-    - 9fc79c5e6d60
+
+# Desafio Bilingue: artigos em ingles (so ids), no fim de "Para aprofundar".
+desafio_bilingue:
+  - 9fc79c5e6d60
