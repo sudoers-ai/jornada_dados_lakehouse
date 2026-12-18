@@ -115,4 +115,9 @@ Aulas e artigos mais longos, para quem quer ir além da trilha.
 **A forma do conhecimento**
 
 - [Capítulo 4 — A Forma do Conhecimento: Da Tábua de Argila ao Data Vault](https://medium.com/@aquino.vale/cap%C3%ADtulo-4-a-forma-do-conhecimento-da-t%C3%A1bua-de-argila-ao-data-vault-7ab29ea18c50) — artigo
+
+**Por que modelar**
+
+- [A importância da modelagem](https://medium.com/@aquino.vale/a-import%C3%A2ncia-da-modelagem-359a7df80d80) — artigo
+- [Why a Data Mart?](https://medium.com/@aquino.vale/why-a-data-mart-9fc79c5e6d60) — artigo
 <!-- videos:fim aprofundar -->
