@@ -150,7 +150,13 @@ testar-docs: ## (manutencao) confere docs, comandos, notebooks e a familia de im
 	@python3 checar_familia.py
 	@$(MAKE) --no-print-directory conferir-videos
 
-testar-sem-solucao: subir ## (prova) etapas e chamados reprovam sem solucao, + sentinela
+testar-sem-solucao: ## (prova) etapas e chamados reprovam sem solucao, + sentinela
+	@[ "$$CI" = "true" ] || [ "$$SIM" = "1" ] || { \
+	  echo ""; \
+	  echo "  Este teste apaga o seu trabalho: o seu lago (as camadas Delta) e as suas respostas."; \
+	  echo "  Para rodar mesmo assim: SIM=1 make testar-sem-solucao"; \
+	  echo ""; exit 1; }
+	@$(MAKE) --no-print-directory subir
 	@$(MAKE) --no-print-directory testar-docs
 	@bash scripts/esperar.sh
 	@$(NO_JUPYTER) python tests/testar_sem_solucao.py
