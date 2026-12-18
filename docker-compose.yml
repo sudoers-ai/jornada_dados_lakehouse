@@ -1,0 +1,101 @@
+# ==========================================================================
+# Liga Sudoers - Lakehouse, Warehouses & Modern Data Platforms
+#
+#   minio      o armazenamento de objetos: onde vive o lago (camadas Delta)
+#   postgres   o Data Warehouse (DW): os numeros oficiais do painel da Liga
+#   jupyter    JupyterLab com delta-rs e DuckDB: onde voce trabalha e faz as provas
+#
+# Repositorio AUTOCONTIDO: nao depende de nenhum outro repo no ar. Nada de
+# cluster: o Delta Lake roda num motor local leve (delta-rs), que cabe em 8 GB.
+# As portas so ficam visiveis na sua maquina (127.0.0.1).
+# ==========================================================================
+name: jornada_dados_lakehouse
+
+services:
+
+  minio:
+    # pgsty/minio e um fork comunitario, compativel e com o mc incluso
+    # (a imagem oficial do MinIO saiu do ar).
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: jornada_dados_lakehouse_minio
+    environment:
+      TZ: America/Sao_Paulo
+      MINIO_ROOT_USER: lakehouse
+      MINIO_ROOT_PASSWORD: lakehouse-senha
+    command: server /data --console-address ":9001"
+    ports:
+      - "127.0.0.1:${PORTA_MINIO:-9340}:9000"
+      - "127.0.0.1:${PORTA_MINIO_CONSOLE:-9341}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "mc ready local || curl -fsS http://localhost:9000/minio/health/live >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [lakehouse_net]
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: jornada_dados_lakehouse_postgres
+    environment:
+      TZ: America/Sao_Paulo
+      POSTGRES_USER: sudoers
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: liga_sudoers_dw
+    ports:
+      - "127.0.0.1:${PORTA_POSTGRES:-9342}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sudoers -d liga_sudoers_dw"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [lakehouse_net]
+
+  jupyter:
+    build: ./ferramentas
+    image: jornada_dados_lakehouse/ferramentas
+    container_name: jornada_dados_lakehouse_jupyter
+    # roda com o SEU usuario: os notebooks que voce salvar continuam seus
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      TZ: America/Sao_Paulo
+      PYTHONPATH: /app
+      PGHOST: postgres
+      PGUSER: sudoers
+      PGPASSWORD: password
+      PGDATABASE: liga_sudoers_dw
+      # o lago: o endereco do MinIO e as chaves, lidos por delta-rs e boto3
+      S3_ENDPOINT: http://minio:9000
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: lakehouse
+      AWS_SECRET_ACCESS_KEY: lakehouse-senha
+      AWS_REGION: us-east-1
+      AWS_ALLOW_HTTP: "true"
+      PORTA_JUPYTER: ${PORTA_JUPYTER:-9343}
+    ports:
+      - "127.0.0.1:${PORTA_JUPYTER:-9343}:8888"
+    volumes:
+      - ./:/app
+    working_dir: /app
+    depends_on:
+      minio:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/api >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    networks: [lakehouse_net]
+
+networks:
+  lakehouse_net:
+    name: jornada_dados_lakehouse_net
+
+volumes:
+  minio_data:
+  pgdata:

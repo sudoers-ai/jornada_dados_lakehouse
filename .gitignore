@@ -1,0 +1,9 @@
+# o trabalho do aluno e o estado, fora do git
+.env
+.cenarios.json
+chamados/
+saida/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# saidas de notebook ficam fora: o aluno recebe os notebooks limpos
