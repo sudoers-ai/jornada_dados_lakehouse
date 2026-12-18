@@ -1,0 +1,48 @@
+# 5️⃣ Gold
+
+> ⬅️ [4. Esquema que muda](../04_esquema_que_muda/README.md) · [README principal](../../README.md) · Etapa 5 de 10
+
+| | |
+|---|---|
+| **Notebook** | `notebooks/05_gold.ipynb` |
+| **A prova** | `make conferir e=5` |
+
+## 📺 Antes de começar (opcional)
+
+- [Zonas e a camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Transformação com dbt](https://www.youtube.com/watch?v=EOar4HHU7wM&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+
+## 🎯 Por que esta etapa existe
+
+A camada **gold** é a de consumo: o painel da Liga. Faturamento por dia e UF, só dos pedidos pagos. O teste é duro e é o ponto da etapa: os números têm que **bater com o Data Warehouse**, célula a célula. A gold é onde o lakehouse encontra o BI.
+
+## ▶️ Passo a passo
+
+1. Abra **`notebooks/05_gold.ipynb`** no JupyterLab (`make jupyter` mostra o endereço).
+2. Rode as células em ordem, lendo o texto de cada seção. O código já vem pronto: a sua parte é entender o que cada passo faz e observar os números.
+3. Rode a última célula, a prova.
+
+## ✅ A prova
+
+No notebook, `conferir(5)`. Ou, no terminal, na pasta do repositório:
+
+```bash
+make conferir e=5
+```
+
+A conferência olha o **estado** do lago e do DW — não o que você digitou. Saiu algum ❌? Cada um diz o que está diferente e como resolver. Corrija no notebook, rode de novo e confira outra vez: o comando pode ser repetido à vontade.
+
+## ✍️ Sua vez
+
+Aqui não há número para gravar: a sua vez é fazer a gold bater com o painel. A conferência compara a sua gold com `dw.faturamento_dia`, linha a linha.
+
+Travou de vez? `make gabarito e=5` roda o notebook da etapa por você.
+
+## ✅ Antes de seguir
+
+* [ ] Rodei o notebook inteiro, sem erro
+* [ ] `make conferir e=5` terminou com **✅ Etapa 5 concluída**
+
+---
+
+# ➡️ Continue em [trilha/06_carga_incremental/README.md](../06_carga_incremental/README.md)

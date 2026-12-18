@@ -1,0 +1,48 @@
+=== md
+# Etapa 6 — Carga incremental
+
+> **Trilha:** 1 · 2 · 3 · 4 · 5 · **6** · 7 · 8 · 9 · 10 — roteiro em `trilha/06_carga_incremental/README.md`
+
+Recarregar os 90 dias todo dia é desperdício. A carga incremental processa **só o que
+mudou** — o último dia — com um **MERGE** (upsert). E é **idempotente**: rodar duas vezes dá o
+mesmo resultado.
+=== code
+from liga import lago, sql, responder, conferir
+import pandas as pd, pyarrow as pa
+
+silver = lago.ler("silver/pedidos")
+silver["dia"] = pd.to_datetime(silver["dt_pedido"]).dt.date.astype(str)
+ultimo = sorted(silver["dia"].unique())[-1]
+print("dia da carga incremental:", ultimo)
+=== md
+## 6.1 Só o último dia, via MERGE
+
+Recalcula a gold **apenas** do último dia e faz o upsert na tabela. As outras linhas nem
+são tocadas.
+=== code
+pagos_dia = silver[(silver["status"] == "pago") & (silver["dia"] == ultimo)]
+fatia = (pagos_dia.groupby(["dia", "uf"])
+         .agg(qtd_pedidos=("id_pedido", "count"), faturamento=("valor", "sum")).reset_index())
+
+def merge_dia(fatia):
+    t = lago.dt("gold/faturamento_dia")
+    (t.merge(source=pa.Table.from_pandas(fatia, preserve_index=False),
+             predicate="target.dia = source.dia AND target.uf = source.uf",
+             source_alias="source", target_alias="target")
+       .when_matched_update_all().when_not_matched_insert_all().execute())
+
+merge_dia(fatia)
+print("processadas", len(fatia), "linhas (so o dia", ultimo + ") | gold agora na versao", lago.versao("gold/faturamento_dia"))
+=== md
+## 6.2 Idempotência: rodar de novo não muda nada
+
+Rode o MERGE mais uma vez: como é upsert pela chave (dia, uf), o resultado é idêntico.
+=== code
+antes = len(lago.ler("gold/faturamento_dia"))
+merge_dia(fatia)
+print("linhas antes:", antes, "| depois de rodar de novo:", len(lago.ler("gold/faturamento_dia")), "(igual)")
+=== md
+## ✍️ Sua vez
+=== code
+responder(6, "linhas_processadas", len(fatia))
+conferir(6)

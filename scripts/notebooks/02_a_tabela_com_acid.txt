@@ -1,0 +1,41 @@
+=== md
+# Etapa 2 — A tabela com ACID
+
+> **Trilha:** 1 · **2** · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 — roteiro em `trilha/02_a_tabela_com_acid/README.md`
+
+A **mesma** carga, agora numa tabela **Delta Lake**. Cada carga vira uma transação (uma
+*versão*). Toda leitura enxerga uma versão **fechada** — nunca a metade de uma escrita.
+=== code
+from liga import lago, sql, responder, conferir
+
+fonte = lago.fonte()
+dias = sorted(fonte["dt_pedido"].dt.date.unique())
+cargaA = fonte[fonte["dt_pedido"].dt.date <= dias[49]]
+cargaB = fonte[fonte["dt_pedido"].dt.date >= dias[45]]
+=== md
+## 2.1 Carga A: a primeira versão
+
+`mode="overwrite"` cria a tabela Delta `bronze/pedidos` com a carga A. Isso é uma transação: só
+termina quando está inteira.
+=== code
+lago.escrever("bronze/pedidos", cargaA, mode="overwrite")
+print("versao", lago.versao("bronze/pedidos"), "| linhas", len(lago.ler("bronze/pedidos")))
+=== md
+## 2.2 A leitura durante a 2ª carga
+
+Agora a carga B vai entrar. **Antes** de ela terminar, o relatório lê a tabela: ele vê a
+versão fechada da carga A — não uma mistura.
+=== code
+leitura_delta = len(lago.ler("bronze/pedidos"))
+print("leitura durante a 2a carga (versao fechada da carga A):", leitura_delta)
+
+lago.escrever("bronze/pedidos", cargaB, mode="append")   # carga B: nova versao
+print("agora versao", lago.versao("bronze/pedidos"), "| linhas", len(lago.ler("bronze/pedidos")))
+=== md
+O bronze guarda o dado **como chegou**: as duas cargas inteiras, inclusive os 5 dias que
+vieram em dobro. Limpar isso é a próxima etapa — mas agora, sem risco de leitura suja.
+
+## ✍️ Sua vez
+=== code
+responder(2, "leitura_delta", leitura_delta)
+conferir(2)

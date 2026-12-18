@@ -1,0 +1,29 @@
+=== md
+# Etapa 5 — Gold
+
+> **Trilha:** 1 · 2 · 3 · 4 · **5** · 6 · 7 · 8 · 9 · 10 — roteiro em `trilha/05_gold/README.md`
+
+A camada **gold** é a de consumo: o painel da Liga. Faturamento por **dia** e **UF**, só
+dos pedidos **pagos**. O teste é duro: os números têm que **bater com o DW**, célula a célula.
+=== code
+from liga import lago, sql, responder, conferir
+import pandas as pd
+
+silver = lago.ler("silver/pedidos")
+silver["dia"] = pd.to_datetime(silver["dt_pedido"]).dt.date.astype(str)
+=== md
+## 5.1 Faturamento por dia e UF (só pagos)
+=== code
+pagos = silver[silver["status"] == "pago"]
+gold = (pagos.groupby(["dia", "uf"])
+        .agg(qtd_pedidos=("id_pedido", "count"), faturamento=("valor", "sum"))
+        .reset_index())
+lago.escrever("gold/faturamento_dia", gold, mode="overwrite")
+print("gold:", len(gold), "linhas | faturamento total R$", int(gold["faturamento"].sum()))
+=== md
+## ✍️ Sua vez
+
+A conferência compara a sua gold com o painel oficial do DW (`dw.faturamento_dia`),
+linha a linha. Se bater, a etapa fecha.
+=== code
+conferir(5)

@@ -1,0 +1,42 @@
+=== md
+# Etapa 9 — Catálogo e documentos para RAG
+
+> **Trilha:** 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · **9** · 10 — roteiro em `trilha/09_catalogo_e_documentos/README.md`
+
+Dado sem **dono**, **versão** e **permissão** é dado que ninguém confia. Vamos montar o
+**catálogo** das tabelas do lago e governar os **documentos** da loja — prontos para a
+disciplina de RAG.
+=== code
+from liga import lago, sql, responder, conferir
+import pandas as pd
+=== md
+## 9.1 O catálogo técnico das tabelas
+
+Cada tabela do lago ganha dono, versão (a versão Delta atual) e permissão.
+=== code
+tabelas = ["bronze/pedidos", "silver/pedidos", "gold/faturamento_dia", "gold/faturamento_part"]
+donos = {"bronze/pedidos": "engenharia", "silver/pedidos": "engenharia",
+         "gold/faturamento_dia": "analytics", "gold/faturamento_part": "analytics"}
+permissoes = {"bronze/pedidos": "interno", "silver/pedidos": "interno",
+              "gold/faturamento_dia": "publico", "gold/faturamento_part": "publico"}
+catalogo = pd.DataFrame([{"tabela": t, "dono": donos[t], "versao": lago.versao(t),
+                          "permissao": permissoes[t]} for t in tabelas])
+lago.escrever("governanca/catalogo", catalogo, mode="overwrite")
+print(catalogo.to_string(index=False))
+=== md
+## 9.2 Os documentos governados (prontos para RAG)
+
+Cada documento da loja ganha dono, origem e permissão. O de privacidade (que fala de CPF)
+é **restrito**.
+=== code
+docs = sql("SELECT id, titulo, origem FROM lab.documento ORDER BY id")
+perm = {1: "publico", 2: "publico", 3: "publico", 4: "interno", 5: "publico", 6: "restrito"}
+dono = {"juridico": "juridico", "produto": "produto", "suporte": "suporte"}
+docs["dono"] = docs["origem"].map(dono)
+docs["permissao"] = docs["id"].map(perm)
+lago.escrever("governanca/documentos", docs, mode="overwrite")
+print(docs[["id", "titulo", "permissao"]].to_string(index=False))
+=== md
+## ✍️ Sua vez
+=== code
+conferir(9)

@@ -1,0 +1,31 @@
+=== md
+# Etapa 10 — O desenho
+
+> **Trilha:** 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · **10** — roteiro em `trilha/10_o_desenho/README.md`
+
+Fechando: o desenho do lakehouse da Liga, com os **trade-offs**. A regra é que a decisão
+use as **suas medições** — não um palpite. Você já mediu tudo nas etapas anteriores.
+=== code
+from liga import lago, sql, responder, conferir, minha_resposta
+
+# o que voce mediu na etapa 8 (custo e desempenho)
+antes = minha_resposta(8, "arquivos_antes")
+depois = minha_resposta(8, "arquivos_depois")
+ganho = round(float(antes) / float(depois), 1)
+print("compactacao medida na etapa 8: de", int(antes), "para", int(depois), "arquivos ->", ganho, "x menos arquivos")
+=== md
+## 10.1 As decisões do desenho
+
+Camadas bronze/silver/gold, formato Delta (ACID, time travel, evolução de esquema),
+gold particionada por UF e compactada. A decisão de particionar por UF vem do ganho que
+você mediu.
+
+## ✍️ Sua vez
+
+Grave as três decisões do desenho. A conferência confere que o ganho de compactação que
+você registra é o mesmo que mediu na etapa 8: a decisão usa os seus números.
+=== code
+responder(10, "formato", "delta")
+responder(10, "particionar_gold_por", "uf")
+responder(10, "ganho_compactacao", ganho)
+conferir(10)

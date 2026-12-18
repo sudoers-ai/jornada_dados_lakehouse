@@ -1,0 +1,49 @@
+# 3️⃣ Bronze e silver
+
+> ⬅️ [2. A tabela com ACID](../02_a_tabela_com_acid/README.md) · [README principal](../../README.md) · Etapa 3 de 10
+
+| | |
+|---|---|
+| **Notebook** | `notebooks/03_bronze_e_silver.ipynb` |
+| **A prova** | `make conferir e=3` |
+
+## 📺 Antes de começar (opcional)
+
+- [Zona Raw](https://www.youtube.com/watch?v=vztJ0ni4oY8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [As zonas do data lake](https://www.youtube.com/watch?v=MPjxIrXJB6E&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Zonas e a camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+
+## 🎯 Por que esta etapa existe
+
+O **bronze** é o dado como chegou. O **silver** é o dado limpo, com um **contrato** na promoção: um pedido por `id_pedido`, tipos certos, sem os repetidos das duas cargas. É a arquitetura em camadas (medalhão): cada camada tem uma responsabilidade, e o que sai de uma para a outra é contado.
+
+## ▶️ Passo a passo
+
+1. Abra **`notebooks/03_bronze_e_silver.ipynb`** no JupyterLab (`make jupyter` mostra o endereço).
+2. Rode as células em ordem, lendo o texto de cada seção. O código já vem pronto: a sua parte é entender o que cada passo faz e observar os números.
+3. Rode a última célula, a prova.
+
+## ✅ A prova
+
+No notebook, `conferir(3)`. Ou, no terminal, na pasta do repositório:
+
+```bash
+make conferir e=3
+```
+
+A conferência olha o **estado** do lago e do DW — não o que você digitou. Saiu algum ❌? Cada um diz o que está diferente e como resolver. Corrija no notebook, rode de novo e confira outra vez: o comando pode ser repetido à vontade.
+
+## ✍️ Sua vez
+
+O notebook grava quantas linhas repetidas a silver removeu. A conferência confere que a silver tem um pedido por `id_pedido` e bate com a verdade do DW.
+
+Travou de vez? `make gabarito e=3` roda o notebook da etapa por você.
+
+## ✅ Antes de seguir
+
+* [ ] Rodei o notebook inteiro, sem erro
+* [ ] `make conferir e=3` terminou com **✅ Etapa 3 concluída**
+
+---
+
+# ➡️ Continue em [trilha/04_esquema_que_muda/README.md](../04_esquema_que_muda/README.md)

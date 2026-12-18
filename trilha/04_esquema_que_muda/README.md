@@ -1,0 +1,47 @@
+# 4️⃣ Esquema que muda
+
+> ⬅️ [3. Bronze e silver](../03_bronze_e_silver/README.md) · [README principal](../../README.md) · Etapa 4 de 10
+
+| | |
+|---|---|
+| **Notebook** | `notebooks/04_esquema_que_muda.ipynb` |
+| **A prova** | `make conferir e=4` |
+
+## 📺 Antes de começar (opcional)
+
+- [Formatos de tabela: Hudi, Delta e Iceberg](https://www.youtube.com/watch?v=uqm6x2mjJuA&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+
+## 🎯 Por que esta etapa existe
+
+A origem ganhou uma coluna nova: `canal` (web ou app). Numa tabela sem esquema aberto, isso quebraria a carga. No Delta, a **evolução de esquema** deixa a coluna entrar sem recriar a tabela: a carga antiga (sem canal) e a nova (com canal) convivem. As linhas antigas ficam com `canal` nulo, e tudo bem.
+
+## ▶️ Passo a passo
+
+1. Abra **`notebooks/04_esquema_que_muda.ipynb`** no JupyterLab (`make jupyter` mostra o endereço).
+2. Rode as células em ordem, lendo o texto de cada seção. O código já vem pronto: a sua parte é entender o que cada passo faz e observar os números.
+3. Rode a última célula, a prova.
+
+## ✅ A prova
+
+No notebook, `conferir(4)`. Ou, no terminal, na pasta do repositório:
+
+```bash
+make conferir e=4
+```
+
+A conferência olha o **estado** do lago e do DW — não o que você digitou. Saiu algum ❌? Cada um diz o que está diferente e como resolver. Corrija no notebook, rode de novo e confira outra vez: o comando pode ser repetido à vontade.
+
+## ✍️ Sua vez
+
+O notebook grava quantas linhas da silver já têm `canal` preenchido. A conferência confere que a coluna entrou sem duplicar pedidos.
+
+Travou de vez? `make gabarito e=4` roda o notebook da etapa por você.
+
+## ✅ Antes de seguir
+
+* [ ] Rodei o notebook inteiro, sem erro
+* [ ] `make conferir e=4` terminou com **✅ Etapa 4 concluída**
+
+---
+
+# ➡️ Continue em [trilha/05_gold/README.md](../05_gold/README.md)

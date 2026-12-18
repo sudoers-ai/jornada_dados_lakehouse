@@ -1,0 +1,401 @@
+# -*- coding: utf-8 -*-
+"""
+A prova de cada etapa.
+
+    make conferir e=5        (no terminal)
+    conferir(5)              (no notebook)
+    make conferir            (todas)
+
+A conferencia olha o ESTADO do lago e do DW, nao o que voce digitou. Como os
+dados sao deterministicos (semente fixa), os numeros oficiais vivem no Data
+Warehouse (schema dw), carregado pela carga. A sua camada gold tem que bater
+com ele, celula a celula. Onde a etapa pede uma MEDICAO sua (quantas linhas a
+leitura suja devolveu, quantos arquivos sobraram), a resposta fica em
+lab.resposta: sem ela, a prova nao fecha -- nenhuma etapa passa so por subir o
+ambiente.
+"""
+import sys
+
+import pandas as pd
+
+from liga import lago
+from liga.banco import A, C, F, N, R, V, conexao, sql
+from liga.etapas import ETAPAS, NOME, pasta, notebook
+from liga.resposta import minha_resposta
+
+
+# --------------------------------------------------------------- utilidades
+def _val(consulta):
+    con = conexao()
+    try:
+        cur = con.cursor()
+        cur.execute(consulta)
+        linha = cur.fetchone()
+        return linha[0] if linha else None
+    finally:
+        con.close()
+
+
+def _fmt(n):
+    try:
+        return "{:,}".format(int(n)).replace(",", ".")
+    except (TypeError, ValueError):
+        return str(n)
+
+
+def _raw_esperado():
+    """Quantas linhas o bronze cru deve ter: carga A (dias ate o 50o) + carga B
+    (a partir do 46o), com os 5 dias de sobreposicao contados duas vezes."""
+    f = lago.fonte()
+    dias = sorted(f["dt_pedido"].dt.date.unique())
+    corte_a, corte_b = dias[49], dias[45]
+    a = (f["dt_pedido"].dt.date <= corte_a).sum()
+    b = (f["dt_pedido"].dt.date >= corte_b).sum()
+    return int(a + b)
+
+
+class Rel:
+    def __init__(self):
+        self.linhas, self.pend = [], []
+
+    def ok(self, t):
+        self.linhas.append("  %s✅%s %s" % (V, F, t))
+
+    def erro(self, t, *det):
+        self.pend.append(t)
+        self.linhas.append("  %s❌%s %s" % (R, F, t))
+        for d in det:
+            self.linhas.append("       %s" % d)
+
+    def aviso(self, t):
+        self.linhas.append("  %s⚠️  %s%s" % (A, t, F))
+
+
+def _exige_tabela(rel, nome, etapa):
+    if not lago.existe(nome):
+        rel.erro("a tabela %s ainda nao existe no lago" % nome,
+                 "ela e construida na etapa %d: %s" % (etapa, notebook(etapa)))
+        return False
+    return True
+
+
+def _exige_resposta(rel, etapa, chave, como):
+    v = minha_resposta(etapa, chave)
+    if v is None:
+        rel.erro("falta a sua medicao: responder(%d, \"%s\", ...)" % (etapa, chave), como)
+    return v
+
+
+# ------------------------------------------------------------------ etapas
+def e1(rel):
+    objs = [o for o in lago.listar("pantano/") if o.endswith(".parquet")]
+    if not objs:
+        rel.erro("nao ha arquivos Parquet soltos em pantano/ no lago",
+                 "rode o notebook 01: ele grava as duas cargas como arquivos soltos")
+        return
+    rel.ok("as duas cargas foram gravadas como %d arquivos Parquet soltos (pantano/)" % len(objs))
+    verdade = int(_val("SELECT count(*) FROM dw.pedidos"))
+    suja = _exige_resposta(rel, 1, "leitura_suja",
+                           "grave o numero que a leitura no meio da escrita devolveu")
+    if suja is None:
+        return
+    suja = int(suja)
+    if suja == verdade:
+        rel.erro("a leitura suja (%s) bateu com a verdade (%s)" % (_fmt(suja), _fmt(verdade)),
+                 "sem isolamento, uma leitura no meio da escrita NAO deveria bater; confira o passo a passo")
+    else:
+        rel.ok("a leitura suja devolveu %s, e a verdade sao %s pedidos: o pantano nao isola nada"
+               % (_fmt(suja), _fmt(verdade)))
+
+
+def e2(rel):
+    if not _exige_tabela(rel, "bronze/pedidos", 2):
+        return
+    v = lago.versao("bronze/pedidos")
+    if v < 1:
+        rel.erro("bronze/pedidos esta na versao %d: faltou a 2a carga (append)" % v)
+    else:
+        rel.ok("bronze/pedidos na versao %d: cada carga virou uma transacao" % v)
+    # a versao 1 (as duas cargas) e imutavel: continua valendo mesmo depois de etapas adiante
+    esperado = _raw_esperado()
+    try:
+        rows_v1 = len(lago.ler("bronze/pedidos", versao=1))
+    except Exception:      # noqa: BLE001
+        rows_v1 = None
+    if rows_v1 != esperado:
+        rel.erro("a versao 1 do bronze tem %s linhas, esperado %s (as duas cargas, como chegaram)"
+                 % (_fmt(rows_v1), _fmt(esperado)),
+                 "o bronze guarda o dado COMO CHEGOU: carga A + carga B, inclusive os dias repetidos")
+    else:
+        rel.ok("a versao 1 do bronze tem %s linhas: as duas cargas inteiras, como chegaram" % _fmt(esperado))
+    f = lago.fonte()
+    dias = sorted(f["dt_pedido"].dt.date.unique())
+    carga_a = int((f["dt_pedido"].dt.date <= dias[49]).sum())
+    lido = _exige_resposta(rel, 2, "leitura_delta",
+                           "grave o numero que a leitura durante a 2a carga devolveu")
+    if lido is not None and int(lido) != carga_a:
+        rel.erro("a sua leitura (%s) nao e a de uma versao fechada (esperado %s, a carga A inteira)"
+                 % (_fmt(lido), _fmt(carga_a)),
+                 "no Delta, toda leitura ve uma VERSAO fechada: ou so a carga A, ou as duas, nunca a metade")
+    elif lido is not None:
+        rel.ok("a leitura durante a 2a carga devolveu %s: a versao fechada da carga A, sem sujeira" % _fmt(carga_a))
+
+
+def _colunas(nome):
+    return set(lago.schema_colunas(nome))
+
+
+def e3(rel):
+    if not _exige_tabela(rel, "silver/pedidos", 3):
+        return
+    silver = lago.ler("silver/pedidos")
+    verdade = int(_val("SELECT count(*) FROM dw.pedidos"))
+    faltam = {"id_pedido", "dt_pedido", "valor", "uf", "status"} - _colunas("silver/pedidos")
+    if faltam:
+        rel.erro("faltam colunas no contrato da silver: %s" % ", ".join(sorted(faltam)))
+    if len(silver) != verdade:
+        rel.erro("silver/pedidos tem %s linhas, esperado %s (um pedido por id, sem repetidos)"
+                 % (_fmt(len(silver)), _fmt(verdade)),
+                 "a silver tira a sujeira do bronze: deduplicar por id_pedido")
+    else:
+        rel.ok("silver/pedidos: %s linhas, um pedido por id (sem os repetidos das duas cargas)" % _fmt(len(silver)))
+    if silver["id_pedido"].duplicated().any():
+        rel.erro("ha id_pedido repetido na silver: o grao e um pedido por linha")
+    removidas = _exige_resposta(rel, 3, "duplicadas_removidas",
+                                "grave quantas linhas repetidas a silver removeu (bronze - silver)")
+    if removidas is not None:
+        esperado = _raw_esperado() - verdade
+        if int(removidas) != esperado:
+            rel.erro("voce gravou %s linhas removidas, e foram %s" % (_fmt(removidas), _fmt(esperado)))
+        else:
+            rel.ok("a silver removeu %s linhas repetidas (os dias que as duas cargas trouxeram)" % _fmt(esperado))
+
+
+def e4(rel):
+    for nome in ("bronze/pedidos", "silver/pedidos"):
+        if not lago.existe(nome):
+            rel.erro("%s nao existe (faca as etapas 2 e 3 antes)" % nome)
+            return
+    if "canal" not in _colunas("bronze/pedidos"):
+        rel.erro("bronze/pedidos ainda nao tem a coluna nova 'canal'",
+                 "reingira os ultimos dias com a coluna, usando evolucao de esquema (schema_mode='merge')")
+    else:
+        rel.ok("bronze/pedidos ganhou a coluna 'canal' sem recriar a tabela (evolucao de esquema)")
+    silver = lago.ler("silver/pedidos")
+    if "canal" not in silver.columns:
+        rel.erro("a silver nao foi repromovida com a coluna 'canal'")
+        return
+    verdade = int(_val("SELECT count(*) FROM dw.pedidos"))
+    if len(silver) != verdade:
+        rel.erro("a silver ficou com %s linhas (esperado %s): a carga nova nao pode duplicar pedidos"
+                 % (_fmt(len(silver)), _fmt(verdade)),
+                 "a carga antiga e a nova convivem no bronze; na silver, deduplicar mantem um por id")
+    else:
+        rel.ok("a silver segue com %s linhas: a carga antiga e a nova convivem sem duplicar" % _fmt(verdade))
+    com = int(silver["canal"].notna().sum())
+    gravado = _exige_resposta(rel, 4, "linhas_com_canal", "grave quantas linhas da silver ja tem canal preenchido")
+    if gravado is not None and int(gravado) != com:
+        rel.erro("voce gravou %s linhas com canal, e a silver tem %s" % (_fmt(gravado), _fmt(com)))
+    elif gravado is not None and com == 0:
+        rel.erro("nenhuma linha da silver tem canal: a reingestao nao chegou na silver")
+    elif gravado is not None:
+        rel.ok("%s linhas da silver ja tem canal; as antigas ficam nulas, e tudo bem" % _fmt(com))
+
+
+def _gold_bate_dw(rel, nome="gold/faturamento_dia"):
+    gold = lago.ler(nome).copy()
+    dwg = sql("SELECT dia, uf, qtd_pedidos, faturamento FROM dw.faturamento_dia")
+    faltam = {"dia", "uf", "qtd_pedidos", "faturamento"} - set(gold.columns)
+    if faltam:
+        rel.erro("faltam colunas na gold: %s" % ", ".join(sorted(faltam)))
+        return False
+    gold["dia"] = gold["dia"].astype(str)
+    dwg["dia"] = dwg["dia"].astype(str)
+    g = gold[["dia", "uf", "qtd_pedidos", "faturamento"]].copy()
+    g["qtd_pedidos"] = g["qtd_pedidos"].astype(int)
+    g["faturamento"] = g["faturamento"].astype(float).round(2)
+    dwg["qtd_pedidos"] = dwg["qtd_pedidos"].astype(int)
+    dwg["faturamento"] = dwg["faturamento"].astype(float).round(2)
+    if len(g) != len(dwg):
+        rel.erro("a gold tem %s linhas, e o painel do DW tem %s" % (_fmt(len(g)), _fmt(len(dwg))),
+                 "a gold e faturamento por dia e uf, so dos pedidos pagos")
+        return False
+    juntas = g.merge(dwg, on=["dia", "uf"], suffixes=("_sua", "_dw"), how="outer", indicator=True)
+    so_sua = (juntas["_merge"] == "left_only").sum()
+    so_dw = (juntas["_merge"] == "right_only").sum()
+    if so_sua or so_dw:
+        rel.erro("as chaves (dia, uf) da gold nao sao as do painel do DW",
+                 "sobram %s na sua gold, faltam %s do DW" % (_fmt(so_sua), _fmt(so_dw)))
+        return False
+    diff = juntas[(juntas["qtd_pedidos_sua"] != juntas["qtd_pedidos_dw"]) |
+                  ((juntas["faturamento_sua"] - juntas["faturamento_dw"]).abs() > 0.01)]
+    if len(diff):
+        ex = diff.iloc[0]
+        rel.erro("%s linhas da gold nao batem com o painel do DW" % _fmt(len(diff)),
+                 "exemplo: dia=%s uf=%s -> sua gold: %s pedidos / R$ %s; DW: %s pedidos / R$ %s"
+                 % (ex["dia"], ex["uf"], int(ex["qtd_pedidos_sua"]), ex["faturamento_sua"],
+                    int(ex["qtd_pedidos_dw"]), ex["faturamento_dw"]))
+        return False
+    rel.ok("a gold bate com o painel do DW: %s linhas, mesmo numero em cada (dia, uf)" % _fmt(len(g)))
+    return True
+
+
+def e5(rel):
+    if not _exige_tabela(rel, "gold/faturamento_dia", 5):
+        return
+    _gold_bate_dw(rel)
+
+
+def e6(rel):
+    if not _exige_tabela(rel, "gold/faturamento_dia", 5):
+        return
+    if not _gold_bate_dw(rel):
+        return
+    v = lago.versao("gold/faturamento_dia")
+    if v < 1:
+        rel.erro("a gold nao registrou a carga incremental (versao %d)" % v,
+                 "a carga do dia e um MERGE: ela cria uma nova versao da gold")
+    else:
+        rel.ok("a gold tem historico de versoes (%d): a carga incremental foi um MERGE" % v)
+    proc = _exige_resposta(rel, 6, "linhas_processadas",
+                           "grave quantas linhas a carga incremental processou (so o ultimo dia)")
+    total = int(_val("SELECT count(*) FROM dw.faturamento_dia"))
+    if proc is not None and int(proc) >= total:
+        rel.erro("a incremental processou %s linhas, quase a gold inteira (%s)" % (_fmt(proc), _fmt(total)),
+                 "a graca do incremental e processar SO o que mudou: um dia, nao os 90")
+    elif proc is not None:
+        rel.ok("a carga incremental processou so %s linhas (um dia), e a gold segue certa" % _fmt(proc))
+
+
+def e7(rel):
+    if not _exige_tabela(rel, "gold/faturamento_dia", 5):
+        return
+    hist = len(lago.historico("gold/faturamento_dia"))
+    if not _gold_bate_dw(rel):
+        rel.erro("depois do DELETE errado, a gold ainda nao voltou ao certo",
+                 "use a viagem no tempo: restore para a versao anterior ao DELETE")
+        return
+    v = _exige_resposta(rel, 7, "versao_restaurada", "grave para qual versao voce restaurou a gold")
+    if v is not None:
+        rel.ok("a gold voltou ao certo pela versao %s (viagem no tempo), com %d versoes no historico"
+               % (_fmt(v), hist))
+
+
+def e8(rel):
+    if not _exige_tabela(rel, "gold/faturamento_part", 8):
+        return
+    atual = lago.arquivos("gold/faturamento_part")
+    antes = _exige_resposta(rel, 8, "arquivos_antes", "grave quantos arquivos a tabela tinha ANTES de compactar")
+    depois = _exige_resposta(rel, 8, "arquivos_depois", "grave quantos arquivos ficaram DEPOIS de compactar")
+    if antes is None or depois is None:
+        return
+    antes, depois = int(antes), int(depois)
+    if depois != atual:
+        rel.erro("voce gravou %s arquivos depois, mas a tabela tem %s agora" % (_fmt(depois), _fmt(atual)),
+                 "confira com lago.arquivos('gold/faturamento_part') depois de compactar")
+    elif antes <= depois:
+        rel.erro("antes (%s) nao e maior que depois (%s): a compactacao tem que reduzir arquivos"
+                 % (_fmt(antes), _fmt(depois)))
+    else:
+        rel.ok("compactacao: de %s para %s arquivos, com a tabela particionada por uf"
+               % (_fmt(antes), _fmt(depois)))
+
+
+def e9(rel):
+    for nome, etapa in (("governanca/catalogo", 9), ("governanca/documentos", 9)):
+        if not lago.existe(nome):
+            rel.erro("%s ainda nao existe" % nome, "a etapa 9 cria o catalogo e os documentos governados")
+            return
+    cat = lago.ler("governanca/catalogo")
+    alvo = {"bronze/pedidos", "silver/pedidos", "gold/faturamento_dia", "gold/faturamento_part"}
+    faltam = alvo - set(cat.get("tabela", pd.Series(dtype=str)).astype(str))
+    if faltam:
+        rel.erro("o catalogo nao cobre todas as tabelas do lago: faltam %s" % ", ".join(sorted(faltam)))
+    for col in ("dono", "versao", "permissao"):
+        if col not in cat.columns:
+            rel.erro("o catalogo nao tem a coluna '%s' (todo dado precisa de dono, versao e permissao)" % col)
+            return
+    vazios = cat[cat[["dono", "versao", "permissao"]].isna().any(axis=1)]
+    if len(vazios):
+        rel.erro("ha tabelas no catalogo sem dono, versao ou permissao (%s)" % _fmt(len(vazios)))
+    elif not faltam:
+        rel.ok("o catalogo cobre as %d tabelas do lago, cada uma com dono, versao e permissao" % len(alvo))
+    docs = lago.ler("governanca/documentos")
+    esperado_docs = int(_val("SELECT count(*) FROM lab.documento"))
+    permitidas = {"publico", "interno", "restrito"}
+    if len(docs) != esperado_docs:
+        rel.erro("ha %s documentos governados, esperado %s (um por documento da loja)"
+                 % (_fmt(len(docs)), _fmt(esperado_docs)))
+    elif "permissao" not in docs.columns or not set(docs["permissao"].dropna().astype(str)) <= permitidas:
+        rel.erro("todo documento precisa de uma permissao (publico, interno ou restrito)",
+                 "o documento de privacidade (CPF) tem que ser 'restrito'")
+    else:
+        rel.ok("os %s documentos estao prontos para o RAG: cada um com dono, origem e permissao" % _fmt(esperado_docs))
+
+
+def e10(rel):
+    # o desenho usa as MEDICOES do aluno: a decisao tem que ser coerente com o que ele mediu
+    formato = _exige_resposta(rel, 10, "formato", "grave o formato de tabela escolhido para o lakehouse (ex.: delta)")
+    part = _exige_resposta(rel, 10, "particionar_gold_por", "grave por qual coluna particionar a gold (ex.: uf)")
+    ganho = _exige_resposta(rel, 10, "ganho_compactacao", "grave o ganho de compactacao que voce mediu (antes / depois)")
+    if None in (formato, part, ganho):
+        return
+    rel.ok("o desenho registra formato '%s' e particionamento por '%s'" % (formato, part))
+    a = minha_resposta(8, "arquivos_antes")
+    d = minha_resposta(8, "arquivos_depois")
+    if a and d and d != 0:
+        esperado = round(float(a) / float(d), 1)
+        if abs(float(ganho) - esperado) > 0.1:
+            rel.erro("o ganho de compactacao que voce registrou (%s) nao bate com o que mediu na etapa 8 (%s)"
+                     % (ganho, esperado), "a decisao do desenho tem que usar as SUAS medicoes")
+        else:
+            rel.ok("o ganho de compactacao (%s x) e o que voce mediu na etapa 8: a decisao usa os seus numeros"
+                   % esperado)
+    else:
+        rel.aviso("faca a etapa 8 (custo e desempenho) para o desenho usar a medicao de compactacao")
+
+
+_CHECKS = {1: e1, 2: e2, 3: e3, 4: e4, 5: e5, 6: e6, 7: e7, 8: e8, 9: e9, 10: e10}
+
+
+def conferir(etapa=None):
+    conferiu(etapa, silencioso=False)
+
+
+def conferiu(etapa=None, silencioso=True):
+    if etapa in (None, "", "todas"):
+        return all([conferiu(n, silencioso) for n, _, _ in ETAPAS])
+    try:
+        etapa = int(etapa)
+        assert 1 <= etapa <= len(ETAPAS)
+    except (ValueError, AssertionError):
+        print("%s❌ Nao conheco a etapa '%s'.%s Use um numero de 1 a %d." % (R, etapa, F, len(ETAPAS)))
+        return False
+    rel = Rel()
+    try:
+        _CHECKS[etapa](rel)
+    except Exception as e:      # noqa: BLE001
+        rel.erro("a conferencia parou: %s" % (str(e).splitlines() or [repr(e)])[0][:160],
+                 "o lago (MinIO) e o DW estao no ar? make status")
+    if not silencioso:
+        print()
+        print("%sConferindo a etapa %d%s  %s(%s)%s" % (N, etapa, F, C, NOME[etapa], F))
+        print()
+        print("\n".join(rel.linhas))
+        print()
+        if rel.pend:
+            print("%s❌ %d pendencia(s) na etapa %d.%s Corrija e confira de novo." % (R, len(rel.pend), etapa, F))
+            print("   %sRoteiro: %s/README.md - Travou? make gabarito e=%d roda o notebook da etapa.%s"
+                  % (C, pasta(etapa), etapa, F))
+        else:
+            print("%s✅ Etapa %d concluida!%s" % (V, etapa, F))
+        print()
+    return not rel.pend
+
+
+def main():
+    return 0 if conferiu(sys.argv[1] if len(sys.argv) > 1 else "todas", silencioso=False) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

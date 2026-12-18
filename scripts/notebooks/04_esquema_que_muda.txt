@@ -1,0 +1,45 @@
+=== md
+# Etapa 4 — Esquema que muda
+
+> **Trilha:** 1 · 2 · 3 · **4** · 5 · 6 · 7 · 8 · 9 · 10 — roteiro em `trilha/04_esquema_que_muda/README.md`
+
+A origem ganhou uma coluna nova: `canal` (web ou app). A carga antiga e a nova precisam
+**conviver** — sem recriar a tabela. É a **evolução de esquema** do Delta Lake.
+=== code
+from liga import lago, sql, responder, conferir
+import pandas as pd, random
+
+fonte = lago.fonte()
+dias = sorted(fonte["dt_pedido"].dt.date.unique())
+# a loja reexporta os ultimos 5 dias, agora COM a coluna canal
+ult5 = fonte[fonte["dt_pedido"].dt.date >= dias[85]].copy()
+r = random.Random(4)
+ult5["canal"] = [r.choice(["web", "app"]) for _ in range(len(ult5))]
+print("reexportacao dos ultimos 5 dias:", len(ult5), "pedidos, agora com canal")
+=== md
+## 4.1 Evolução de esquema no bronze
+
+`schema_mode="merge"` deixa o append **adicionar** a coluna `canal`. As linhas antigas ficam
+com `canal` nulo; as novas, preenchidas. As duas cargas convivem.
+=== code
+lago.escrever("bronze/pedidos", ult5, mode="append", schema_mode="merge")
+print("colunas do bronze agora:", lago.schema_colunas("bronze/pedidos"))
+=== md
+## 4.2 Repromover a silver, sem duplicar
+
+A silver volta a ter um pedido por `id_pedido`. Quando um pedido veio duas vezes (sem canal e,
+depois, com canal), fica a versão **com** canal.
+=== code
+bronze = lago.ler("bronze/pedidos")
+silver = (bronze.assign(_tem=bronze["canal"].notna())
+          .sort_values(["id_pedido", "_tem"]).drop_duplicates("id_pedido", keep="last")
+          .drop(columns="_tem"))
+silver["dt_pedido"] = pd.to_datetime(silver["dt_pedido"])
+lago.escrever("silver/pedidos", silver, mode="overwrite", schema_mode="overwrite")
+com_canal = int(silver["canal"].notna().sum())
+print("silver:", len(silver), "linhas |", com_canal, "ja com canal | as antigas ficam nulas")
+=== md
+## ✍️ Sua vez
+=== code
+responder(4, "linhas_com_canal", com_canal)
+conferir(4)

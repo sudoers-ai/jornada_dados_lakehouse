@@ -1,0 +1,41 @@
+=== md
+# Etapa 8 — Custo e desempenho
+
+> **Trilha:** 1 · 2 · 3 · 4 · 5 · 6 · 7 · **8** · 9 · 10 — roteiro em `trilha/08_custo_e_desempenho/README.md`
+
+Muitos arquivos pequenos deixam a leitura lenta e cara. Vamos **particionar** por UF e
+**compactar**: menos arquivos, menos bytes lidos.
+=== code
+from liga import lago, sql, responder, conferir
+import pandas as pd
+
+gold = lago.ler("gold/faturamento_dia")
+dias = sorted(gold["dia"].unique())
+=== md
+## 8.1 O problema: um arquivo por dia (muitos pequenos)
+
+Simulamos uma carga que grava um arquivo por dia, particionada por UF.
+=== code
+primeiro = True
+for d in dias:
+    fatia = gold[gold["dia"] == d]
+    lago.escrever("gold/faturamento_part", fatia, mode=("overwrite" if primeiro else "append"),
+                  partition_by=["uf"])
+    primeiro = False
+arquivos_antes = lago.arquivos("gold/faturamento_part")
+print("arquivos antes da compactacao:", arquivos_antes)
+=== md
+## 8.2 Compactar
+
+`optimize.compact()` junta os arquivos pequenos de cada partição em poucos grandes. Os dados
+não mudam — só a forma como estão guardados.
+=== code
+lago.dt("gold/faturamento_part").optimize.compact()
+arquivos_depois = lago.arquivos("gold/faturamento_part")
+print("arquivos depois:", arquivos_depois, "| de", arquivos_antes, "para", arquivos_depois)
+=== md
+## ✍️ Sua vez
+=== code
+responder(8, "arquivos_antes", arquivos_antes)
+responder(8, "arquivos_depois", arquivos_depois)
+conferir(8)

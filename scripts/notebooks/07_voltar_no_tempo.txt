@@ -1,0 +1,30 @@
+=== md
+# Etapa 7 — Voltar no tempo
+
+> **Trilha:** 1 · 2 · 3 · 4 · 5 · 6 · **7** · 8 · 9 · 10 — roteiro em `trilha/07_voltar_no_tempo/README.md`
+
+Alguém rodou um `DELETE` errado na gold e apagou um estado inteiro. No Delta, cada versão fica
+guardada: dá para **voltar no tempo** (`time travel`) e restaurar a versão certa.
+=== code
+from liga import lago, sql, responder, conferir
+
+versao_boa = lago.versao("gold/faturamento_dia")
+print("versao boa, antes do acidente:", versao_boa, "| linhas:", len(lago.ler("gold/faturamento_dia")))
+=== md
+## 7.1 O DELETE errado
+=== code
+lago.dt("gold/faturamento_dia").delete("uf = 'SP'")
+print("depois do DELETE errado:", len(lago.ler("gold/faturamento_dia")), "linhas (sumiu SP!)")
+=== md
+## 7.2 Restaurar a versão certa
+
+`restore` reescreve a tabela com o conteúdo da versão boa — e isso também vira uma nova
+versão (o histórico nunca se perde).
+=== code
+lago.dt("gold/faturamento_dia").restore(versao_boa)
+print("restaurada para a versao", versao_boa, "| linhas:", len(lago.ler("gold/faturamento_dia")))
+=== md
+## ✍️ Sua vez
+=== code
+responder(7, "versao_restaurada", versao_boa)
+conferir(7)

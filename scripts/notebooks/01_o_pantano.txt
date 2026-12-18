@@ -1,0 +1,53 @@
+=== md
+# Etapa 1 — O pântano
+
+> **Trilha:** **1** · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 — roteiro em `trilha/01_o_pantano/README.md`
+
+O data lake da Liga virou um pântano: duas cargas rodaram **ao mesmo tempo** e gravaram
+arquivos Parquet soltos na mesma pasta. O relatório leu a pasta **no meio da escrita** e
+pegou metade de cada uma. Vamos reproduzir a falha — é ela que o Delta Lake vai curar.
+=== code
+from liga import lago, sql, responder, conferir
+import pandas as pd
+
+# a origem: os pedidos que a loja exportou (a "verdade" transacional)
+fonte = lago.fonte()
+dias = sorted(fonte["dt_pedido"].dt.date.unique())
+print("origem:", len(fonte), "pedidos em", len(dias), "dias")
+=== md
+## 1.1 Duas cargas, arquivos soltos
+
+A carga **A** processa os primeiros 50 dias; a carga **B**, a partir do 46º dia (as duas
+pegam 5 dias em comum). Cada uma grava arquivos Parquet soltos, sem transação nenhuma.
+=== code
+cargaA = fonte[fonte["dt_pedido"].dt.date <= dias[49]]
+cargaB = fonte[fonte["dt_pedido"].dt.date >= dias[45]]
+
+def grava_solto(df, prefixo):
+    for mes, parte in df.groupby(df["dt_pedido"].dt.to_period("M")):
+        lago.escrever_parquet("pantano/pedidos/%s_%s.parquet" % (prefixo, mes), parte)
+
+grava_solto(cargaA, "A")          # a carga A termina
+print("carga A gravou", len(cargaA), "pedidos")
+=== md
+## 1.2 A leitura no meio da escrita
+
+Enquanto a carga B ainda não terminou, o relatório lê a pasta inteira. Veja o que ele
+conta — e compare com a verdade do DW.
+=== code
+leitura_suja = len(lago.ler_parquet("pantano/pedidos/"))
+verdade = int(sql("SELECT count(*) AS n FROM dw.pedidos")["n"][0])
+print("leitura NO MEIO da escrita:", leitura_suja, " | verdade (DW):", verdade)
+
+grava_solto(cargaB, "B")          # a carga B termina depois
+leitura_depois = len(lago.ler_parquet("pantano/pedidos/"))
+print("leitura depois, com as duas cargas na pasta:", leitura_depois,
+      "(os 5 dias em comum vieram em dobro)")
+=== md
+## ✍️ Sua vez
+
+A leitura no meio da escrita não bate com a verdade: é o pântano. Grave o número que ela
+devolveu — a conferência confirma que você viu a inconsistência.
+=== code
+responder(1, "leitura_suja", leitura_suja)
+conferir(1)

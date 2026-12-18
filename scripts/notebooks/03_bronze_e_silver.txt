@@ -1,0 +1,38 @@
+=== md
+# Etapa 3 — Bronze e silver
+
+> **Trilha:** 1 · 2 · **3** · 4 · 5 · 6 · 7 · 8 · 9 · 10 — roteiro em `trilha/03_bronze_e_silver/README.md`
+
+O **bronze** é o dado como chegou (com os repetidos das duas cargas). O **silver** é o dado
+limpo, com um **contrato** na promoção: um pedido por `id_pedido`, tipos certos, sem repetidos.
+=== code
+from liga import lago, sql, responder, conferir
+
+bronze = lago.ler("bronze/pedidos")
+print("bronze (como chegou):", len(bronze), "linhas")
+=== md
+## 3.1 A regra de promoção: deduplicar por id_pedido
+
+Cada pedido tem um `id_pedido` único. As duas cargas trouxeram os 5 dias em comum em dobro:
+na promoção para silver, fica **uma** linha por pedido.
+=== code
+import pandas as pd
+silver = bronze.sort_values("id_pedido").drop_duplicates("id_pedido", keep="last").copy()
+silver["dt_pedido"] = pd.to_datetime(silver["dt_pedido"])
+duplicadas = len(bronze) - len(silver)
+print("silver:", len(silver), "linhas |", duplicadas, "repetidas removidas")
+=== md
+## 3.2 O contrato passa, e o que saiu está contado
+
+Antes de gravar, confira o contrato: sem id nulo, valor positivo, UF preenchida.
+=== code
+assert silver["id_pedido"].notna().all(), "id_pedido nulo"
+assert (silver["valor"] > 0).all(), "valor nao positivo"
+assert silver["uf"].notna().all(), "uf nula"
+lago.escrever("silver/pedidos", silver, mode="overwrite")
+print("silver gravada. contrato ok. removidas:", duplicadas)
+=== md
+## ✍️ Sua vez
+=== code
+responder(3, "duplicadas_removidas", duplicadas)
+conferir(3)
