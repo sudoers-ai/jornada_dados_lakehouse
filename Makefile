@@ -149,13 +149,13 @@ testar-docs: ## (manutencao) confere docs, comandos, notebooks e a familia de im
 	@python3 tests/conferir_docs.py
 	@python3 checar_familia.py
 
-testar-sem-solucao: ## (prova) etapas e chamados reprovam sem solucao, + sentinela
+testar-sem-solucao: subir ## (prova) etapas e chamados reprovam sem solucao, + sentinela
 	@$(MAKE) --no-print-directory testar-docs
 	@bash scripts/esperar.sh
 	@$(NO_JUPYTER) python tests/testar_sem_solucao.py
 	@$(MAKE) --no-print-directory testar-cenarios
 
-testar-com-solucao: ## (prova privada) aplica as solucoes e confere (SOLUCOES=<pasta>)
+testar-com-solucao: subir ## (prova privada) aplica as solucoes e confere (SOLUCOES=<pasta>)
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta>" && exit 1)
 	@$(MAKE) --no-print-directory testar-cenarios s=$(SOLUCOES)/cenarios
 	@$(NO_JUPYTER) python tests/testar_trilha.py
