@@ -28,12 +28,13 @@ O estado do aluno fica em `.cenarios.json` e na pasta `chamados/`, os dois fora 
 
 | | 🟢 Júnior | 🟡 Pleno | 🔴 Sênior |
 |---|---|---|---|
-| 1 | **j1** · A gold não bate com o painel ✅ | p1 · _(Etapa B)_ | s1 · _(Etapa B)_ |
-| 2 | **j2** · Apaguei metade da tabela sem querer ✅ | p2 · _(Etapa B)_ | s2 · _(Etapa B)_ |
-| 3 | **j3** · O relatório ficou lento: arquivos demais ✅ | p3 · _(Etapa B)_ | s3 · _(Etapa B)_ |
+| 1 | **j1** · A gold não bate com o painel ✅ | **p1** · A origem ganhou uma coluna, e a carga parou ✅ | **s1** · O armazenamento dobrou, e os dados não ✅ |
+| 2 | **j2** · Apaguei metade da tabela sem querer ✅ | **p2** · Entrou lixo na camada limpa ✅ | **s2** · A carga da gold reprocessa a noite inteira ✅ |
+| 3 | **j3** · O relatório ficou lento: arquivos demais ✅ | **p3** · O pedido corrigido virou dois no lago ✅ | **s3** · A consulta por estado varre a tabela inteira ✅ |
 
-Os três **Júnior** estão prontos. Os **Pleno** e **Sênior** entram na Etapa B (a disciplina
-já abre com a trilha e os Júnior: o aluno chega a 7).
+Os nove chamados estão prontos. O **Júnior** pede diagnóstico simples (etapas 5, 7 e 8); o
+**Pleno** pede o diagnóstico da causa (evolução de esquema, contrato na promoção, upsert); o
+**Sênior** pede uma decisão com trade-off medido (liberar espaço, carga incremental, partição).
 
 ## Testar
 
