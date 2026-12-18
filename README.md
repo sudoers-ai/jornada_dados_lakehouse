@@ -15,6 +15,7 @@ está aqui.
 
 | Serviço | Para quê |
 |---|---|
+| **dados da Liga** | o momento `v1-padrao-2026-09`, congelado e imutável: os mesmos dados em todas as disciplinas |
 | **MinIO** | o armazenamento de objetos: onde vive o lago (as camadas Delta) |
 | **PostgreSQL** | o Data Warehouse (DW): os números **oficiais** do painel, que a sua gold tem que bater |
 | **JupyterLab** | onde você trabalha, com um motor leve de Delta Lake (delta-rs) e DuckDB |
@@ -25,16 +26,24 @@ Nada de cluster: o Delta Lake roda num motor local, que cabe em 8 GB.
 
 - **Docker** instalado e aberto. No Windows, siga o [guia com WSL2](docs/windows.md) primeiro.
 - Um terminal na pasta deste repositório.
+- Cerca de **8 GB de RAM** livres e **~6 GB de disco** (as ferramentas prontas da Jornada e os dados da Liga).
 
-## Subir o ambiente
+## Instalar
+
+Você vai precisar do Docker aberto. Só isso.
 
 ```bash
 make verificar     # confere Docker, portas (9340-9343) e memória
-make subir         # sobe os 3 serviços e carrega o DW na primeira vez (pode demorar no 1o build)
+make instalar      # baixa as ferramentas prontas da Jornada (só na primeira vez; depois ficam guardadas no seu computador)
+make subir         # liga tudo e deixa o ambiente pronto com os dados da Liga
 ```
 
 Ao terminar, `make subir` mostra os endereços. Abra o **JupyterLab** e comece a trilha.
 Voltando depois? `make status` mostra onde você parou.
+
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas.
+> Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os
+> desafios abertos e rode `make atualizar`.
 
 ## A trilha (10 etapas)
 
@@ -55,6 +64,19 @@ Cada etapa tem um notebook em `notebooks/` e um roteiro em `trilha/`. A prova de
 | 10 | O desenho | [trilha/10_o_desenho](trilha/10_o_desenho/README.md) |
 
 Comece em **[trilha/01_o_pantano/README.md](trilha/01_o_pantano/README.md)**.
+
+<!-- videos:inicio apoio -->
+## 📚 Material de apoio
+
+Cortes rápidos que ajudam no dia a dia.
+
+**Lakehouse, ELT e modelagem**
+
+- [ETL ou ELT? A escolha certa faz diferença!](https://www.youtube.com/shorts/mx1U1QcI9pk)
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk)
+- [Data Mesh não é só uma moda](https://www.youtube.com/shorts/NBCD5AgqPBs)
+- [Modelagem Dimensional  Contexto e Evolução dos Dados](https://www.youtube.com/shorts/Pa35qsl8qfw)
+<!-- videos:fim apoio -->
 
 ## Os chamados do dia a dia
 
@@ -80,3 +102,25 @@ A lista completa: `make ajuda`. O que cada `make` faz em `docker`: [docs/comando
 
 [docs/faq.md](docs/faq.md) tem os tropeços comuns. Termos novos: [docs/glossario.md](docs/glossario.md).
 Um resumo do que conferir antes de pedir ajuda: [docs/checklist.md](docs/checklist.md).
+
+<!-- videos:inicio aprofundar -->
+## Para aprofundar
+
+Aulas e artigos mais longos, para quem quer ir além da trilha.
+
+**Processamento massivo paralelo**
+
+- [Um pouco sobre processamento massivo paralelo](https://medium.com/@aquino.vale/um-pouco-sobre-processamento-massivo-paralelo-5111ea82dfce) — artigo
+
+**A forma do conhecimento**
+
+- [Capítulo 4 — A Forma do Conhecimento: Da Tábua de Argila ao Data Vault](https://medium.com/@aquino.vale/cap%C3%ADtulo-4-a-forma-do-conhecimento-da-t%C3%A1bua-de-argila-ao-data-vault-7ab29ea18c50) — artigo
+
+**Por que modelar**
+
+- [A importância da modelagem](https://medium.com/@aquino.vale/a-import%C3%A2ncia-da-modelagem-359a7df80d80) — artigo
+
+🇬🇧 Desafio Bilíngue: leia este artigo em inglês e converse sobre ele com o Cogno, em inglês, para ganhar a insígnia Bilíngue.
+
+- [Why a Data Mart?](https://medium.com/@aquino.vale/why-a-data-mart-9fc79c5e6d60)
+<!-- videos:fim aprofundar -->

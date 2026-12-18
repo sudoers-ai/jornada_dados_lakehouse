@@ -1,6 +1,6 @@
 # Apaguei metade da tabela sem querer
 
-**De:** Rui, do plantão de dados
+**De:** Paulo, da Logística
 
 > Rodei um `DELETE` errado na gold do chamado (`chamados/j2/gold`) e sumiu
 > tudo de SP. O painel já está no ar sem SP. Não recarreguei nada ainda. Dá
@@ -15,3 +15,11 @@
 3. Confira: `make conferir c=j2`
 
 Nada de recarregar do zero: o Delta guarda cada versão, e a volta é instantânea.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs) — corte rápido
+<!-- videos:fim -->

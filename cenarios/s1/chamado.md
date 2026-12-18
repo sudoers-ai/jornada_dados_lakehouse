@@ -1,6 +1,6 @@
 # O armazenamento dobrou, e os dados não
 
-**De:** Dani, da plataforma de dados
+**De:** Mariana, da plataforma de dados
 
 > A conta do armazenamento da gold (`chamados/s1/gold`) não para de subir, mas a
 > quantidade de dados é a mesma de sempre. Fui ver: a tabela é reescrita inteira

@@ -61,7 +61,11 @@ for arq, texto in textos():
             erros.append("%s: link quebrado -> %s" % (arq, alvo))
 
 # 2 e 3. comandos make e etapas -------------------------------------------
-alvos_make = set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("Makefile"), re.M))
+# le o Makefile do curso e tambem os alvos vindos de liga.mk (include)
+_mk = ler("Makefile")
+if os.path.exists(os.path.join(RAIZ, "liga.mk")):
+    _mk += "\n" + ler("liga.mk")
+alvos_make = set(re.findall(r"^([a-zA-Z0-9_-]+):", _mk, re.M))
 n_make = 0
 for arq, texto in textos():
     for alvo, resto in re.findall(r"\bmake ([a-z][a-z0-9_-]*)([^\n`|]*)", texto):

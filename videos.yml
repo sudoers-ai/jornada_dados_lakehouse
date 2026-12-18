@@ -1,0 +1,73 @@
+# videos.yml - videos e cortes do curso de Lakehouse, por etapa, mais os cortes
+# de apoio. So ids: os titulos vem SEMPRE do catalogo (verbatim). Nunca inventar
+# id nem titulo.
+# Gere/confira com: python3 gerar_videos.py [--conferir]
+canal: "@TalkSudoers"
+catalogo: ferramentas/familia/videos/canal_2026-12-18.tsv
+catalogo_medium: ferramentas/familia/videos/medium_2026-12-18.tsv
+curso_readme: README.md
+etapas_glob: trilha/*/README.md
+chamados_path: cenarios/{c}/chamado.md
+
+# Videos por etapa (o N e a etapa; etapa sem video so nao aparece aqui).
+etapas:
+  01_o_pantano:
+    - 3GlHqI0LP9w
+    - ErSE1YH3oOk
+  02_a_tabela_com_acid:
+    - BQwbPlHTvFk
+    - oZlhQDpP2o0
+  03_bronze_e_silver:
+    - vztJ0ni4oY8
+    - MPjxIrXJB6E
+    - U2IR65IFoRo
+    - mx1U1QcI9pk
+  04_esquema_que_muda:
+    - uqm6x2mjJuA
+    - 34VocKcma38
+  05_gold:
+    - U2IR65IFoRo
+    - EOar4HHU7wM
+    - Pa35qsl8qfw
+  07_voltar_no_tempo:
+    - kWVAAT_fgEs
+  08_custo_e_desempenho:
+    - 0MiaV2wY-gg
+  09_catalogo_e_documentos:
+    - SaSXiymcBUE
+    - p-1COTAHoS4
+    - xqwtyWzLCPk
+  10_o_desenho:
+    - fypYvwFgwNQ
+    - NbyxUyfEU-w
+    - NBCD5AgqPBs
+
+# Um corte por chamado do Junior, so onde o canal tem um que conversa com o
+# problema. No chamado ele aparece como "Dica de apoio (gratis)" (conceito,
+# nunca a resposta).
+chamados:
+  j2:
+    - kWVAAT_fgEs
+  j3:
+    - 0MiaV2wY-gg
+
+# Cortes de apoio sobre lakehouse, ELT e modelagem.
+apoio:
+  Lakehouse, ELT e modelagem:
+    - mx1U1QcI9pk
+    - xqwtyWzLCPk
+    - NBCD5AgqPBs
+    - Pa35qsl8qfw
+
+# Artigos do Medium (so ids: o hex no fim da URL, do catalogo do Medium), por tema.
+artigos_aprofundar:
+  Processamento massivo paralelo:
+    - 5111ea82dfce
+  A forma do conhecimento:
+    - 7ab29ea18c50
+  Por que modelar:
+    - 359a7df80d80
+
+# Desafio Bilingue: artigos em ingles (so ids), no fim de "Para aprofundar".
+desafio_bilingue:
+  - 9fc79c5e6d60

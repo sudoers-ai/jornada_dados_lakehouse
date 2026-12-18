@@ -7,10 +7,12 @@
 | **Notebook** | `notebooks/01_o_pantano.ipynb` |
 | **A prova** | `make conferir e=1` |
 
-## 📺 Antes de começar (opcional)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
 
-- [A importância da ACID](https://www.youtube.com/watch?v=3GlHqI0LP9w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
-- [Simulando o Delta (o problema das zonas)](https://www.youtube.com/watch?v=ErSE1YH3oOk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Jornada Engenheiro de Dados 05 - A importância da ACID](https://www.youtube.com/watch?v=3GlHqI0LP9w)
+- [Aula 09 -  Simulando Delta](https://www.youtube.com/watch?v=ErSE1YH3oOk)
+<!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe
 

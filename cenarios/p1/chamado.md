@@ -1,6 +1,6 @@
 # A origem ganhou uma coluna, e a carga parou
 
-**De:** Teo, do time de Engenharia de Dados
+**De:** Diego, do time de Engenharia de Dados
 
 > O sistema da loja passou a mandar, em cada pedido, o canal da venda (site, app
 > ou loja). Desde então a carga da bronze (`chamados/p1/pedidos`) parou de rodar:

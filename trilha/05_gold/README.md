@@ -7,10 +7,13 @@
 | **Notebook** | `notebooks/05_gold.ipynb` |
 | **A prova** | `make conferir e=5` |
 
-## 📺 Antes de começar (opcional)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
 
-- [Zonas e a camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
-- [Transformação com dbt](https://www.youtube.com/watch?v=EOar4HHU7wM&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Aula 08 -  Zonas  e Camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo)
+- [Aula 14 - DBT](https://www.youtube.com/watch?v=EOar4HHU7wM)
+- [Modelagem Dimensional  Contexto e Evolução dos Dados](https://www.youtube.com/shorts/Pa35qsl8qfw) — corte rápido
+<!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe
 

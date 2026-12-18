@@ -22,9 +22,22 @@ $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 -include .env
 export PORTA_MINIO PORTA_MINIO_CONSOLE PORTA_POSTGRES PORTA_JUPYTER
 
+# --- familia de imagens (2027.1) e momento de dados da Liga (pecas comuns) ---
+# Nao edite liga.mk nem checar_familia.py no curso: sao copia fiel; a sentinela
+# (make testar-docs) confere o checksum. Para mudar, copie de novo de comum/.
+LIGA_SERVICO_BANCO := postgres
+LIGA_SERVICO_DADOS := liga-dados
+LIGA_VOLUME_BANCO  := pgdata
+LIGA_DB_USER       := sudoers
+LIGA_DB_NAME       := liga_sudoers_dw
+LIGA_CMD_MOMENTO   := $(DC) exec -T postgres psql -tAqX -U sudoers -d liga_sudoers_dw -c "SELECT nome FROM liga.momento LIMIT 1"
+LIGA_CMD_CONFERIR  := bash scripts/conferir_momento.sh
+include liga.mk
+
 .PHONY: ajuda verificar subir carregar status enderecos derruba limpar logs consertar \
         diagnostico jupyter minio psql conferir progresso gabarito rodar notebooks \
-        testar-trilha testar-cenarios testar-docs cenario dica cenarios
+        testar-trilha testar-cenarios testar-docs testar-sem-solucao testar-com-solucao \
+        cenario dica cenarios
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -42,8 +55,8 @@ ajuda:  ## mostra esta ajuda
 verificar:   ## confere Docker, portas e memoria ANTES de subir
 	@bash scripts/verificar.sh
 
-subir:       ## sobe o lago (MinIO), o DW e o JupyterLab, e carrega o DW na primeira vez
-	$(DC) up -d --build
+subir: .liga.lock liga-aviso  ## sobe o lago (MinIO), o DW e o JupyterLab, e carrega o DW na primeira vez
+	$(DC) up -d
 	@echo "aguardando os containers ficarem prontos..."
 	@bash scripts/esperar.sh
 	@$(NO_JUPYTER) bash carga/carregar.sh
@@ -132,5 +145,25 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 	@rm -rf saida/solucoes; if [ -n "$(s)" ]; then mkdir -p saida && cp -r "$(s)" saida/solucoes; fi
 	@$(NO_JUPYTER) python tests/testar_cenarios.py $(if $(s),--solucoes saida/solucoes); r=$$?; rm -rf saida/solucoes; exit $$r
 
-testar-docs: ## (manutencao) confere links, comandos e notebooks da documentacao
+testar-docs: ## (manutencao) confere docs, comandos, notebooks e a familia de imagens
 	@python3 tests/conferir_docs.py
+	@python3 checar_familia.py
+	@$(MAKE) --no-print-directory conferir-videos
+
+testar-sem-solucao: ## (prova) etapas e chamados reprovam sem solucao, + sentinela
+	@[ "$$CI" = "true" ] || [ "$$SIM" = "1" ] || { \
+	  echo ""; \
+	  echo "  Este teste apaga o seu trabalho: o seu lago (as camadas Delta) e as suas respostas."; \
+	  echo "  Para rodar mesmo assim: SIM=1 make testar-sem-solucao"; \
+	  echo ""; exit 1; }
+	@$(MAKE) --no-print-directory subir
+	@$(MAKE) --no-print-directory testar-docs
+	@bash scripts/esperar.sh
+	@$(NO_JUPYTER) python tests/testar_sem_solucao.py
+	@$(MAKE) --no-print-directory testar-cenarios
+
+testar-com-solucao: subir ## (prova privada) aplica as solucoes e confere (SOLUCOES=<pasta>)
+	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta>" && exit 1)
+	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
+	@$(MAKE) --no-print-directory testar-cenarios s=$(SOLUCOES)
+	@$(NO_JUPYTER) python tests/testar_trilha.py

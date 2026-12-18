@@ -7,10 +7,13 @@
 | **Notebook** | `notebooks/10_o_desenho.ipynb` |
 | **A prova** | `make conferir e=10` |
 
-## 📺 Antes de começar (opcional)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
 
-- [Data Lake vs DW vs Lakehouse](https://www.youtube.com/watch?v=fypYvwFgwNQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
-- [Data Mesh](https://www.youtube.com/watch?v=NbyxUyfEU-w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Aula 17 -  Data Lake vs  DW vs Lake House](https://www.youtube.com/watch?v=fypYvwFgwNQ)
+- [Aula 04 - Data Mesh](https://www.youtube.com/watch?v=NbyxUyfEU-w)
+- [Data Mesh não é só uma moda](https://www.youtube.com/shorts/NBCD5AgqPBs) — corte rápido
+<!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe
 

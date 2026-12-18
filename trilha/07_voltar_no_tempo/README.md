@@ -41,3 +41,9 @@ Travou de vez? `make gabarito e=7` roda o notebook da etapa por você.
 ---
 
 # ➡️ Continue em [trilha/08_custo_e_desempenho/README.md](../08_custo_e_desempenho/README.md)
+
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs) — corte rápido
+<!-- videos:fim -->

@@ -1,6 +1,6 @@
 # A carga da gold reprocessa a noite inteira
 
-**De:** Nando, do time de Engenharia de Dados
+**De:** Diego, do time de Engenharia de Dados
 
 > A carga do painel (`chamados/s2/gold`) refaz os 90 dias do zero toda noite, e
 > está cada vez mais lenta. Pior: a origem só reexporta a janela recente

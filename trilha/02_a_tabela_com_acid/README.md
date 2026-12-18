@@ -7,10 +7,12 @@
 | **Notebook** | `notebooks/02_a_tabela_com_acid.ipynb` |
 | **A prova** | `make conferir e=2` |
 
-## 📺 Antes de começar (opcional)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
 
-- [Delta Lake](https://www.youtube.com/watch?v=BQwbPlHTvFk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
-- [Delta e Parquet](https://www.youtube.com/watch?v=oZlhQDpP2o0&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT)
+- [Aula 10 - DeltaLake](https://www.youtube.com/watch?v=BQwbPlHTvFk)
+- [Aula 11 - Delta parquet](https://www.youtube.com/watch?v=oZlhQDpP2o0)
+<!-- videos:fim -->
 
 ## 🎯 Por que esta etapa existe
 

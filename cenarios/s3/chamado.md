@@ -1,6 +1,6 @@
 # A consulta por estado varre a tabela inteira
 
-**De:** Sofia, do time de Analytics
+**De:** Bianca, de Dados & BI
 
 > Quase todo relatório nosso filtra a tabela `chamados/s3/pedidos` por UF (vendas
 > de SP, de RJ...). Só que ela foi gravada particionada por dia: são 90 pastas,

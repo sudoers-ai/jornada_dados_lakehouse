@@ -41,3 +41,9 @@ Travou de vez? `make gabarito e=8` roda o notebook da etapa por você.
 ---
 
 # ➡️ Continue em [trilha/09_catalogo_e_documentos/README.md](../09_catalogo_e_documentos/README.md)
+
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Como Spark Processa Dados  Particionamento é Essencial!](https://www.youtube.com/shorts/0MiaV2wY-gg) — corte rápido
+<!-- videos:fim -->

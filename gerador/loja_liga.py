@@ -1,64 +1,110 @@
 # -*- coding: utf-8 -*-
-"""Gerador deterministico dos dados da loja da Liga Sudoers (disciplina Lakehouse).
+"""Fonte da loja da Liga Sudoers (disciplina Lakehouse) -- a extensao do curso.
 
-Semente fixa: os MESMOS numeros em qualquer maquina -- e por isso que a
-conferencia pode cobrar numeros exatos. So usa a biblioteca padrao, entao
-roda igual dentro do container e fora dele.
+Esta disciplina NAO gera dados proprios. Ela LE o MOMENTO da Liga
+(v1-padrao-2026-09), que o banco carrega na primeira subida (schema liga, o
+universo inteiro do gerador canonico, semente 42), e recorta os ULTIMOS 90
+dias de pedidos como a "origem" que o sistema transacional exporta -- os
+arquivos diarios que o lago vai ingerir ao longo da trilha.
 
-A loja da Liga vende equipamento de heroi. Todo dia, o sistema transacional
-exporta os pedidos daquele dia. Esses arquivos diarios sao a "origem" que o
-lago vai ingerir ao longo da trilha.
+E a extensao "arquivos diarios" do curso sobre o momento:
+
+  * so LE o momento (nunca altera uma linha dele);
+  * recorta os ultimos 90 dias (01/09/2026 para tras);
+  * acrescenta o que e do curso -- um STATUS de pagamento por pedido, que o
+    momento nao tem -- de forma deterministica, com semente propria derivada
+    de 42 e do nome "lakehouse". Assim o painel (gold = so pagos) tem sentido.
+
+Como os dados vem do momento congelado e a atribuicao do status e
+deterministica, a conferencia pode cobrar numeros exatos: os mesmos em
+qualquer maquina.
 """
 import datetime
 import random
 
+from liga.banco import sql
+
 SEMENTE = 42
-UFS = ["SP", "RJ", "MG", "RS", "PR", "SC", "BA", "PE", "CE", "DF"]
-CATEGORIAS = ["Capas", "Mascaras", "Botas", "Cintos", "Luvas", "Emblemas"]
+# recorte: os ultimos 90 dias do momento v1-padrao-2026-09 ("hoje" = 01/09/2026)
+DIAS = 90
+DIA_FIM = datetime.date(2026, 9, 1)
+DIA_ZERO = DIA_FIM - datetime.timedelta(days=DIAS - 1)   # 2026-06-04
+
+# o status de pagamento e do curso (o momento nao o tem): 4/6 pago, 1 cancelado,
+# 1 devolvido -- a gold do painel conta so os pagos.
 STATUS = ["pago", "pago", "pago", "pago", "cancelado", "devolvido"]
-DIA_ZERO = datetime.date(2026, 7, 1)
-DIAS = 90                       # 2026-07-01 .. 2026-09-28
-N_HEROIS = 120
-N_PRODUTOS = 60
+
+# semente propria da extensao: derivada de 42 e do nome do curso (determinismo
+# total, sem depender da aleatoriedade de hash do Python).
+SEMENTE_EXT = SEMENTE + sum(ord(c) for c in "lakehouse")
+
+# UFs e categorias vem do momento (informativo; a fonte os traz por pedido).
+UFS = ("SP", "RJ", "MG")
+CATEGORIAS = ("Eletronicos", "Vestuario", "Livros", "Alimentos", "Moveis",
+              "Informatica", "Beleza", "Esportes", "Brinquedos", "Ferramentas",
+              "Automotivo", "Pet")
+
+_CACHE = None
 
 
 def herois():
-    r = random.Random(SEMENTE + 1)
-    out = []
-    for i in range(1, N_HEROIS + 1):
-        out.append({"id_heroi": i, "uf": r.choice(UFS),
-                    "dt_cadastro": DIA_ZERO - datetime.timedelta(days=r.randint(30, 400))})
-    return out
+    """Os clientes da loja (as pessoas do momento)."""
+    df = sql("SELECT id AS id_heroi, uf FROM liga.pessoas ORDER BY id")
+    return df.to_dict("records")
 
 
 def produtos():
-    r = random.Random(SEMENTE + 2)
-    out = []
-    for i in range(1, N_PRODUTOS + 1):
-        out.append({"id_produto": i, "categoria": CATEGORIAS[(i - 1) % len(CATEGORIAS)],
-                    "preco": r.choice([49, 79, 99, 129, 159, 199, 249, 299])})
-    return out
+    """Os produtos do catalogo (do momento)."""
+    df = sql("SELECT id AS id_produto, categoria, valor_unit AS preco "
+             "FROM liga.produtos ORDER BY id")
+    return df.to_dict("records")
 
 
 def pedidos():
-    """Uma linha por pedido, em ordem de data. Campos: id_pedido, dt_pedido,
-    id_heroi, id_produto, categoria, qtd, valor, uf, status."""
-    r = random.Random(SEMENTE + 3)
-    hmap = {h["id_heroi"]: h for h in herois()}
-    pmap = {p["id_produto"]: p for p in produtos()}
-    out = []
-    pid = 0
-    for d in range(DIAS):
-        dia = DIA_ZERO + datetime.timedelta(days=d)
-        n = 80 + d // 6 + r.randint(0, 20)
-        for _ in range(n):
-            pid += 1
-            h = hmap[r.randint(1, N_HEROIS)]
-            p = pmap[r.randint(1, N_PRODUTOS)]
-            qtd = r.randint(1, 3)
-            uf = h["uf"] if r.random() > 0.08 else r.choice(UFS)
-            out.append({"id_pedido": pid, "dt_pedido": dia, "id_heroi": h["id_heroi"],
-                        "id_produto": p["id_produto"], "categoria": p["categoria"],
-                        "qtd": qtd, "valor": p["preco"] * qtd, "uf": uf,
-                        "status": r.choice(STATUS)})
-    return out
+    """Uma linha por pedido, em ordem de id, dos ultimos 90 dias do momento.
+
+    Campos: id_pedido, dt_pedido, id_heroi, id_produto, categoria, qtd, valor,
+    uf, status. O valor e o total do pedido (o mesmo do momento); categoria,
+    id_produto e qtd vem do item principal (o de maior valor) do pedido; o
+    status e atribuido pela extensao do curso, de forma deterministica."""
+    global _CACHE
+    if _CACHE is not None:
+        return [dict(p) for p in _CACHE]
+
+    ped = sql(
+        "SELECT p.id AS id_pedido, p.dt_venda::date AS dt_pedido, "
+        "       p.id_pessoa AS id_heroi, p.valor_total AS valor, p.uf AS uf "
+        "  FROM liga.pedidos p "
+        " WHERE p.dt_venda::date >= :desde AND p.dt_venda::date <= :ate "
+        " ORDER BY p.id",
+        desde=DIA_ZERO, ate=DIA_FIM)
+
+    itens = sql(
+        "SELECT id_pedido, id_produto, categoria, qtde, valor_total "
+        "  FROM liga.itens_pedidos "
+        " ORDER BY id_pedido, valor_total DESC, id_produto")
+    principal, qtd_total = {}, {}
+    for row in itens.itertuples(index=False):
+        ip = int(row.id_pedido)
+        qtd_total[ip] = qtd_total.get(ip, 0) + int(row.qtde)
+        if ip not in principal:
+            principal[ip] = (int(row.id_produto), str(row.categoria))
+
+    rnd = random.Random(SEMENTE_EXT)
+    linhas = []
+    for row in ped.itertuples(index=False):
+        ip = int(row.id_pedido)
+        prod, cat = principal.get(ip, (0, "Outros"))
+        linhas.append({
+            "id_pedido": ip,
+            "dt_pedido": row.dt_pedido,
+            "id_heroi": int(row.id_heroi),
+            "id_produto": prod,
+            "categoria": cat,
+            "qtd": qtd_total.get(ip, 1),
+            "valor": float(row.valor),
+            "uf": str(row.uf),
+            "status": rnd.choice(STATUS),
+        })
+    _CACHE = linhas
+    return [dict(p) for p in linhas]
