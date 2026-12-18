@@ -1,0 +1,1 @@
+**Como resolver:** a gold foi criada na versao 0 e o DELETE virou a versao 1. Restaure para a 0: `versao_boa = 0`. O `restore` reescreve a tabela com aquele conteudo (e isso vira uma nova versao, sem perder o historico).
