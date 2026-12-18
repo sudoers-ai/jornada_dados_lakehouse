@@ -1,0 +1,81 @@
+# 🏞️ Liga Sudoers — Lakehouse, Warehouses & Modern Data Platforms
+
+Um repositório **autocontido**: tudo roda em Docker, com `make`, numa máquina de 8 GB. Você
+não instala nada na sua máquina — nem Spark, nem Delta, nem banco. O passo a passo inteiro
+está aqui.
+
+> **A história.** O data lake da Liga virou um pântano: duas cargas rodaram ao mesmo tempo e
+> o relatório leu metade de cada uma. Nesta disciplina você reconstrói o lago como um
+> **lakehouse**: camadas bronze, silver e gold em **Delta Lake**, com ACID, evolução de
+> esquema, carga incremental, viagem no tempo, catálogo e governança — e o painel da Liga
+> passa a bater, sempre.
+
+## O que sobe
+
+| Serviço | Para quê |
+|---|---|
+| **MinIO** | o armazenamento de objetos: onde vive o lago (as camadas Delta) |
+| **PostgreSQL** | o Data Warehouse (DW): os números **oficiais** do painel, que a sua gold tem que bater |
+| **JupyterLab** | onde você trabalha, com um motor leve de Delta Lake (delta-rs) e DuckDB |
+
+Nada de cluster: o Delta Lake roda num motor local, que cabe em 8 GB.
+
+## Antes de começar
+
+- **Docker** instalado e aberto. No Windows, siga o [guia com WSL2](docs/windows.md) primeiro.
+- Um terminal na pasta deste repositório.
+
+## Subir o ambiente
+
+```bash
+make verificar     # confere Docker, portas (9340-9343) e memória
+make subir         # sobe os 3 serviços e carrega o DW na primeira vez (pode demorar no 1o build)
+```
+
+Ao terminar, `make subir` mostra os endereços. Abra o **JupyterLab** e comece a trilha.
+Voltando depois? `make status` mostra onde você parou.
+
+## A trilha (10 etapas)
+
+Cada etapa tem um notebook em `notebooks/` e um roteiro em `trilha/`. A prova de cada uma é
+`make conferir e=N`: ela olha o estado do lago e do DW, não o que você digitou.
+
+| # | Etapa | Roteiro |
+|---|---|---|
+| 1 | O pântano | [trilha/01_o_pantano](trilha/01_o_pantano/README.md) |
+| 2 | A tabela com ACID | [trilha/02_a_tabela_com_acid](trilha/02_a_tabela_com_acid/README.md) |
+| 3 | Bronze e silver | [trilha/03_bronze_e_silver](trilha/03_bronze_e_silver/README.md) |
+| 4 | Esquema que muda | [trilha/04_esquema_que_muda](trilha/04_esquema_que_muda/README.md) |
+| 5 | Gold | [trilha/05_gold](trilha/05_gold/README.md) |
+| 6 | Carga incremental | [trilha/06_carga_incremental](trilha/06_carga_incremental/README.md) |
+| 7 | Voltar no tempo | [trilha/07_voltar_no_tempo](trilha/07_voltar_no_tempo/README.md) |
+| 8 | Custo e desempenho | [trilha/08_custo_e_desempenho](trilha/08_custo_e_desempenho/README.md) |
+| 9 | Catálogo e documentos para RAG | [trilha/09_catalogo_e_documentos](trilha/09_catalogo_e_documentos/README.md) |
+| 10 | O desenho | [trilha/10_o_desenho](trilha/10_o_desenho/README.md) |
+
+Comece em **[trilha/01_o_pantano/README.md](trilha/01_o_pantano/README.md)**.
+
+## Os chamados do dia a dia
+
+Terminou a trilha? Os [chamados](cenarios/README.md) são problemas de verdade no seu
+ambiente: `make cenarios` lista; `make cenario c=j1` abre o primeiro.
+
+## Os comandos
+
+| Comando | O que faz |
+|---|---|
+| `make subir` | sobe tudo e carrega o DW |
+| `make status` | onde eu parei? (serviços e placar) |
+| `make conferir e=N` | a prova de uma etapa |
+| `make gabarito e=N` | roda o notebook da etapa por você |
+| `make progresso` | o seu placar na trilha |
+| `make cenario c=j1` | abre um chamado do dia a dia |
+| `make derruba` | para os containers (mantém os dados) |
+| `make limpar` | apaga o lago e o DW (os notebooks ficam) |
+
+A lista completa: `make ajuda`. O que cada `make` faz em `docker`: [docs/comandos.md](docs/comandos.md).
+
+## Se travar
+
+[docs/faq.md](docs/faq.md) tem os tropeços comuns. Termos novos: [docs/glossario.md](docs/glossario.md).
+Um resumo do que conferir antes de pedir ajuda: [docs/checklist.md](docs/checklist.md).
