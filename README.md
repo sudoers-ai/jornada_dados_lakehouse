@@ -1,5 +1,6 @@
 # 🏞️ Liga Sudoers — Lakehouse, Warehouses & Modern Data Platforms
-<!-- JORNADA_NOME: pendente -->
+> 🗺️ **Na Jornada, este curso é «As duas cargas que se atropelam».** Você monta o lago em camadas, com transações confiáveis, para que a gold feche com o painel e a carga traga só o que mudou.
+> Veja onde ele fica no [Mapa da Jornada](https://sudoers-ai.github.io/#/mapa/jornada_dados_lakehouse) e [como a Jornada funciona](https://sudoers-ai.github.io/#/como).
 
 Um repositório **autocontido**: tudo roda em Docker, com `make`, numa máquina de 8 GB. Você
 não instala nada na sua máquina — nem Spark, nem Delta, nem banco. O passo a passo inteiro
