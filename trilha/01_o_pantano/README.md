@@ -38,7 +38,7 @@ A conferência olha o **estado** do lago e do DW — não o que você digitou. S
 
 O notebook grava a leitura que ela devolveu no meio da escrita. A conferência confirma que esse número **não bate** com a verdade do DW — é a prova de que o pântano não isola nada.
 
-Travou de vez? `make gabarito e=1` roda o notebook da etapa por você.
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se deu errado» da etapa, rode `make conferir e=1` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ## ✅ Antes de seguir
 

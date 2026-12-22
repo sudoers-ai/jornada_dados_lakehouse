@@ -35,7 +35,7 @@ LIGA_CMD_CONFERIR  := bash scripts/conferir_momento.sh
 include liga.mk
 
 .PHONY: ajuda verificar subir carregar status enderecos derruba limpar logs consertar \
-        diagnostico jupyter minio psql conferir progresso gabarito rodar notebooks \
+        diagnostico jupyter minio psql conferir progresso rodar notebooks \
         testar-trilha testar-cenarios testar-docs testar-sem-solucao testar-com-solucao \
         cenario dica cenarios
 
@@ -117,10 +117,6 @@ progresso:   ## o seu placar na trilha
 	@bash scripts/esperar.sh
 	@$(NO_JUPYTER) python -W ignore::RuntimeWarning -m liga.progresso
 
-gabarito:    ## roda o notebook de uma etapa por voce (make gabarito e=5)
-	@test -n "$(e)" || (echo "uso: make gabarito e=<numero da etapa>" && exit 1)
-	@$(NO_JUPYTER) python -W ignore::RuntimeWarning -m liga.gabarito $(e)
-
 # ---------------------------------------------------------- chamados do dia a dia
 cenario:     ## abre um chamado do dia a dia (make cenario c=j1); c=0 desfaz os abertos
 	@test -n "$(c)" || (echo "uso: make cenario c=j1   (c=0 desfaz os abertos; a lista: make cenarios)" && exit 1)
@@ -166,4 +162,4 @@ testar-com-solucao: subir ## (prova privada) aplica as solucoes e confere (SOLUC
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta>" && exit 1)
 	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
 	@$(MAKE) --no-print-directory testar-cenarios s=$(SOLUCOES)
-	@$(NO_JUPYTER) python tests/testar_trilha.py
+	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(NO_JUPYTER) python tests/testar_trilha.py
