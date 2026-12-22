@@ -99,6 +99,8 @@ services:
       AWS_REGION: us-east-1
       AWS_ALLOW_HTTP: "true"
       PORTA_JUPYTER: ${PORTA_JUPYTER:-9343}
+      # o delta-rs avisa sobre a propria API interna; nao e assunto da aula
+      RUST_LOG: "warn,datafusion_datasource_parquet=error"
     command:
       - jupyter
       - lab

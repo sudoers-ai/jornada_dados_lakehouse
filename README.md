@@ -65,6 +65,11 @@ Cada etapa tem um notebook em `notebooks/` e um roteiro em `trilha/`. A prova de
 
 Comece em **[trilha/01_o_pantano/README.md](trilha/01_o_pantano/README.md)**.
 
+## Recursos complementares
+
+As aulas do canal [@TalkSudoers](https://www.youtube.com/@TalkSudoers) acompanham a Jornada em
+vídeo. Cada etapa mostra as aulas da sua; aqui ficam os cortes de apoio e as aulas para aprofundar.
+
 <!-- videos:inicio apoio -->
 ## 📚 Material de apoio
 
