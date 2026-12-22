@@ -143,6 +143,7 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 
 testar-docs: ## (manutencao) confere docs, comandos, notebooks e a familia de imagens
 	@python3 tests/conferir_docs.py
+	@python3 tests/test_nao_mostra_esperado.py
 	@python3 checar_familia.py
 	@$(MAKE) --no-print-directory conferir-videos
 

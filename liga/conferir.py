@@ -134,8 +134,8 @@ def e2(rel):
     lido = _exige_resposta(rel, 2, "leitura_delta",
                            "grave o numero que a leitura durante a 2a carga devolveu")
     if lido is not None and int(lido) != carga_a:
-        rel.erro("a sua leitura (%s) nao e a de uma versao fechada (esperado %s, a carga A inteira)"
-                 % (_fmt(lido), _fmt(carga_a)),
+        rel.erro("a sua leitura (%s) nao e a de uma versao fechada (a carga A inteira)"
+                 % _fmt(lido),
                  "no Delta, toda leitura ve uma VERSAO fechada: ou so a carga A, ou as duas, nunca a metade")
     elif lido is not None:
         rel.ok("a leitura durante a 2a carga devolveu %s: a versao fechada da carga A, sem sujeira" % _fmt(carga_a))
@@ -166,7 +166,7 @@ def e3(rel):
     if removidas is not None:
         esperado = _raw_esperado() - verdade
         if int(removidas) != esperado:
-            rel.erro("voce gravou %s linhas removidas, e foram %s" % (_fmt(removidas), _fmt(esperado)))
+            rel.erro("voce gravou %s linhas removidas, e nao bateu" % _fmt(removidas))
         else:
             rel.ok("a silver removeu %s linhas repetidas (os dias que as duas cargas trouxeram)" % _fmt(esperado))
 
@@ -195,7 +195,7 @@ def e4(rel):
     com = int(silver["canal"].notna().sum())
     gravado = _exige_resposta(rel, 4, "linhas_com_canal", "grave quantas linhas da silver ja tem canal preenchido")
     if gravado is not None and int(gravado) != com:
-        rel.erro("voce gravou %s linhas com canal, e a silver tem %s" % (_fmt(gravado), _fmt(com)))
+        rel.erro("voce gravou %s linhas com canal, e nao bateu" % _fmt(gravado))
     elif gravado is not None and com == 0:
         rel.erro("nenhuma linha da silver tem canal: a reingestao nao chegou na silver")
     elif gravado is not None:
@@ -291,7 +291,7 @@ def e8(rel):
         return
     antes, depois = int(antes), int(depois)
     if depois != atual:
-        rel.erro("voce gravou %s arquivos depois, mas a tabela tem %s agora" % (_fmt(depois), _fmt(atual)),
+        rel.erro("voce gravou %s arquivos depois, mas nao bate com a tabela agora" % _fmt(depois),
                  "confira com lago.arquivos('gold/faturamento_part') depois de compactar")
     elif antes <= depois:
         rel.erro("antes (%s) nao e maior que depois (%s): a compactacao tem que reduzir arquivos"
@@ -346,8 +346,8 @@ def e10(rel):
     if a and d and d != 0:
         esperado = round(float(a) / float(d), 1)
         if abs(float(ganho) - esperado) > 0.1:
-            rel.erro("o ganho de compactacao que voce registrou (%s) nao bate com o que mediu na etapa 8 (%s)"
-                     % (ganho, esperado), "a decisao do desenho tem que usar as SUAS medicoes")
+            rel.erro("o ganho de compactacao que voce registrou (%s) nao bate com o que mediu na etapa 8"
+                     % ganho, "a decisao do desenho tem que usar as SUAS medicoes")
         else:
             rel.ok("o ganho de compactacao (%s x) e o que voce mediu na etapa 8: a decisao usa os seus numeros"
                    % esperado)
@@ -387,7 +387,7 @@ def conferiu(etapa=None, silencioso=True):
             print("%s❌ %d pendencia(s) na etapa %d.%s Corrija e confira de novo." % (R, len(rel.pend), etapa, F))
             print("   %sRoteiro: %s/README.md%s" % (C, pasta(etapa), F))
             print("%s   🧭 Travou? Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve.\n"
-                  "   Leia o «Se deu errado» da etapa, rode make conferir e=%d para ver o que falta e peça ajuda na Recepção da Liga (o grupo em que você entra pelo link que o Cogno te envia\n"
+                  "   Leia o «Se travar» do curso, rode make conferir e=%d para ver o que falta e peça ajuda na Recepção da Liga (o grupo em que você entra pelo link que o Cogno te envia\n"
                   "   no privado ao entrar na Liga): cole essa saída e marque o Oráculo.\n"
                   "   Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.%s"
                   % (C, etapa, F))
