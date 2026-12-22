@@ -166,7 +166,8 @@ def e3(rel):
     if removidas is not None:
         esperado = _raw_esperado() - verdade
         if int(removidas) != esperado:
-            rel.erro("voce gravou %s linhas removidas, e nao bateu" % _fmt(removidas))
+            rel.erro("voce gravou %s linhas removidas, e nao bateu" % _fmt(removidas),
+                     "conte o bronze das duas cargas (versao=1, sem a reexportacao da etapa 4) menos a silver")
         else:
             rel.ok("a silver removeu %s linhas repetidas (os dias que as duas cargas trouxeram)" % _fmt(esperado))
 
@@ -194,10 +195,11 @@ def e4(rel):
         rel.ok("a silver segue com %s linhas: a carga antiga e a nova convivem sem duplicar" % _fmt(verdade))
     com = int(silver["canal"].notna().sum())
     gravado = _exige_resposta(rel, 4, "linhas_com_canal", "grave quantas linhas da silver ja tem canal preenchido")
-    if gravado is not None and int(gravado) != com:
-        rel.erro("voce gravou %s linhas com canal, e nao bateu" % _fmt(gravado))
-    elif gravado is not None and com == 0:
+    if gravado is not None and com == 0:
         rel.erro("nenhuma linha da silver tem canal: a reingestao nao chegou na silver")
+    elif gravado is not None and int(gravado) != com:
+        rel.erro("voce gravou %s linhas com canal, e nao bateu" % _fmt(gravado),
+                 "conte na silver de agora (nao no bronze) as linhas com canal preenchido e grave de novo")
     elif gravado is not None:
         rel.ok("%s linhas da silver ja tem canal; as antigas ficam nulas, e tudo bem" % _fmt(com))
 
@@ -384,13 +386,14 @@ def conferiu(etapa=None, silencioso=True):
         print("\n".join(rel.linhas))
         print()
         if rel.pend:
-            print("%s❌ %d pendencia(s) na etapa %d.%s Corrija e confira de novo." % (R, len(rel.pend), etapa, F))
-            print("   %sRoteiro: %s/README.md%s" % (C, pasta(etapa), F))
             print("%s   🧭 Travou? Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve.\n"
                   "   Leia o «Se travar» do curso, rode make conferir e=%d para ver o que falta e peça ajuda na Recepção da Liga (o grupo em que você entra pelo link que o Cogno te envia\n"
                   "   no privado ao entrar na Liga): cole essa saída e marque o Oráculo.\n"
                   "   Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.%s"
                   % (C, etapa, F))
+            print()
+            print("   %sRoteiro: %s/README.md%s" % (C, pasta(etapa), F))
+            print("%s❌ %d pendencia(s) na etapa %d.%s Corrija e confira de novo." % (R, len(rel.pend), etapa, F))
         else:
             print("%s✅ Etapa %d concluida!%s" % (V, etapa, F))
         print()

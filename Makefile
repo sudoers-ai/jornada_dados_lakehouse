@@ -145,6 +145,7 @@ testar-docs: ## (manutencao) confere docs, comandos, notebooks e a familia de im
 	@python3 tests/conferir_docs.py
 	@python3 tests/test_nao_mostra_esperado.py
 	@python3 checar_familia.py
+	@python3 tests/test_travou_antes.py
 	@$(MAKE) --no-print-directory conferir-videos
 
 testar-sem-solucao: ## (prova) etapas e chamados reprovam sem solucao, + sentinela

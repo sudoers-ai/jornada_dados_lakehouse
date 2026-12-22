@@ -110,8 +110,32 @@ CASOS = [
 ]
 
 
-def main():
+def dica_do_nao_bateu():
+    """O «nao bateu» vem com o que conferir, sem o numero certo; canal todo
+    vazio e dito antes (e continua reprovando)."""
     falhas = []
+    for etapa, chave, certo in ((3, "duplicadas_removidas", conferir._raw_esperado() - 5000),
+                                (4, "linhas_com_canal", 4321)):
+        linhas = relatorio(etapa, {(etapa, chave): 12}).splitlines()
+        i = next(n for n, ln in enumerate(linhas) if "nao bateu" in ln)
+        dica = linhas[i + 1] if i + 1 < len(linhas) else ""
+        if not dica.startswith("       "):
+            falhas.append("etapa %d: o «nao bateu» nao diz o que conferir" % etapa)
+        elif any(f in dica for f in formas(certo)):
+            falhas.append("etapa %d: a dica mostra o numero certo: %s" % (etapa, dica.strip()))
+    antes = SILVER["canal"]
+    SILVER["canal"] = Coluna([None] * len(antes))
+    try:
+        texto = relatorio(4, {(4, "linhas_com_canal"): 13})
+    finally:
+        SILVER["canal"] = antes
+    if "❌ nenhuma linha da silver tem canal" not in texto or "nao bateu" in texto:
+        falhas.append("etapa 4 com o canal todo vazio: a mensagem nao diz que esta vazio:\n%s" % texto)
+    return falhas
+
+
+def main():
+    falhas = dica_do_nao_bateu()
     for etapa, respostas, digitado, certo in CASOS:
         texto = relatorio(etapa, respostas)
         ruim = [ln for ln in texto.splitlines() if "❌" in ln and "(%s)" % digitado in ln
@@ -123,7 +147,7 @@ def main():
     for f in falhas:
         print("❌ " + f)
     if not falhas:
-        print("✅ a resposta errada nao revela o numero certo (%d casos)" % len(CASOS))
+        print("✅ a resposta errada nao revela o numero certo (%d casos) e diz o que conferir" % len(CASOS))
     return 1 if falhas else 0
 
 
