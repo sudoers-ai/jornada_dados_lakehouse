@@ -31,7 +31,7 @@ gold = None
 if gold is None:
     print("a gold ainda está vazia: preencha a célula «Sua vez» acima e rode de novo")
 else:
-    lago.escrever("gold/faturamento_dia", gold, mode="overwrite")
+    lago.escrever("gold/faturamento_dia", gold, mode="overwrite", schema_mode="overwrite")
     print("gold:", len(gold), "linhas | faturamento total R$", int(gold["faturamento"].sum()))
 === md
 ## A prova

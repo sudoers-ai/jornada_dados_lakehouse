@@ -161,8 +161,8 @@ testar-sem-solucao: ## (prova) etapas e chamados reprovam sem solucao, + sentine
 	@$(NO_JUPYTER) python tests/testar_trilha.py
 	@$(MAKE) --no-print-directory testar-cenarios
 
-testar-com-solucao: subir ## (prova privada) aplica as solucoes e confere (SOLUCOES=<pasta>)
+testar-com-solucao: subir ## aplica as solucoes e confere (SOLUCOES=<pasta>)
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta>" && exit 1)
 	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
 	@$(MAKE) --no-print-directory testar-cenarios s=$(SOLUCOES)
-	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(NO_JUPYTER) python tests/testar_trilha.py
+	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(NO_JUPYTER) python tests/testar_trilha.py --com-solucao

@@ -21,17 +21,28 @@ for t in tabelas:
 === md
 ## 9.2 Os documentos da loja
 
-Cada documento também ganha dono, origem e permissão antes de ir para o RAG.
+Cada documento também ganha dono, origem e permissão antes de ir para o RAG. Leia o texto
+de cada um, impresso embaixo da lista: é por ele que você decide quem pode ver.
 === code
 docs = sql("SELECT id, titulo, origem FROM lab.documento ORDER BY id")
 docs["dono"] = docs["origem"]        # o dono de cada documento é o time de onde ele veio
 print(docs[["id", "titulo", "dono"]].to_string(index=False))
+
+print()
+print("o texto de cada documento:")
+for d in sql("SELECT id, corpo FROM lab.documento ORDER BY id").itertuples():
+    print(" ", d.id, "|", d.corpo)
 === md
 ## ✍️ Sua vez
 
-Você decide quem cuida e quem pode ver. As permissões são três: `"publico"`, `"interno"` e
-`"restrito"`. Pense em quem pode ver cada coisa: dado de trabalho não é vitrine, e o que
-fala de dado pessoal pede mais cuidado. Preencha os três dicionários:
+Você decide quem cuida e quem pode ver. As permissões são três:
+
+- `"publico"`: qualquer pessoa pode ver, inclusive o cliente da loja;
+- `"interno"`: só quem trabalha na loja;
+- `"restrito"`: nem toda a loja, só o time pequeno que precisa daquilo para trabalhar.
+
+Pense em quem pode ver cada coisa: dado de trabalho não é vitrine, e o que fala de dado
+pessoal pede mais cuidado. Preencha os três dicionários:
 
 - `donos`: o time responsável por cada uma das 4 tabelas, no formato `{"bronze/pedidos": "time", ...}`;
 - `permissoes`: a permissão de cada uma das 4 tabelas, no mesmo formato;

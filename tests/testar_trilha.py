@@ -7,8 +7,9 @@ Ferramenta de quem MANTEM o repositorio:
 
 Antes, apaga o lago e as respostas. Cada notebook, como o aluno o recebe (com a
 «Sua vez» em branco), tem de rodar sem erro e a etapa tem de REPROVAR.
-Com as solucoes (liga/gabarito.py, que so existe na prova privada), a mesma
-etapa tem de APROVAR em seguida.
+Com as solucoes (liga/gabarito.py, que vem de fora, por make testar-com-solucao),
+a mesma etapa tem de APROVAR em seguida, as burlas tem de reprovar e uma
+tentativa errada nao pode impedir a certa.
 """
 import os
 import sys
@@ -26,9 +27,11 @@ from liga.etapas import ETAPAS, notebook                         # noqa: E402
 from liga.limpar import limpar                                   # noqa: E402
 
 try:
-    from liga.gabarito import aplicar
-except ImportError:
-    aplicar = None
+    from liga.gabarito import aplicar, burlas
+except ModuleNotFoundError as e:
+    if e.name != "liga.gabarito":
+        raise
+    aplicar = burlas = None
 
 
 def rodar(n):
@@ -38,6 +41,9 @@ def rodar(n):
 
 
 def main():
+    if "--com-solucao" in sys.argv and not aplicar:
+        print("%s❌ faltam as soluções: não há liga/gabarito.py%s" % (R, F))
+        return 1
     limpar()
     for n, _, _ in ETAPAS:
         inicio = time.time()
@@ -54,6 +60,8 @@ def main():
         if aplicar and not conferiu(n):
             print("%s❌ a prova da etapa %d nao fechou com a solucao%s" % (R, n, F))
             conferiu(n, silencioso=False)
+            return 1
+        if burlas and not burlas(n):
             return 1
         print("%s✅ %s%s %s(%.0fs)%s" % (V, notebook(n), F, C, time.time() - inicio, F), flush=True)
     if not aplicar:

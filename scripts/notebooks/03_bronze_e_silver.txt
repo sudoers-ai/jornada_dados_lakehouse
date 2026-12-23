@@ -9,7 +9,7 @@ limpo, com um **contrato** na promoção: um pedido por `id_pedido`, tipos certo
 from liga import lago, sql, responder, conferir
 import pandas as pd
 
-bronze = lago.ler("bronze/pedidos")
+bronze = lago.ler("bronze/pedidos", versao=1)   # a versão 1: as duas cargas, como chegaram
 print("bronze (como chegou):", len(bronze), "linhas")
 === md
 ## 3.1 A regra de promoção: um pedido por id_pedido
@@ -40,7 +40,7 @@ else:
     assert silver["id_pedido"].notna().all(), "id_pedido nulo"
     assert (silver["valor"] > 0).all(), "valor nao positivo"
     assert silver["uf"].notna().all(), "uf nula"
-    lago.escrever("silver/pedidos", silver, mode="overwrite")
+    lago.escrever("silver/pedidos", silver, mode="overwrite", schema_mode="overwrite")
     print("silver gravada. contrato ok.")
 === md
 ## A prova

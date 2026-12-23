@@ -18,6 +18,7 @@ cargaB = fonte[fonte["dt_pedido"].dt.date >= dias[45]]
 `mode="overwrite"` cria a tabela Delta `bronze/pedidos` com a carga A. Isso é uma transação: só
 termina quando está inteira.
 === code
+lago.apagar_prefixo("bronze/pedidos/")          # cada execução começa com a tabela do zero
 lago.escrever("bronze/pedidos", cargaA, mode="overwrite")
 print("versao", lago.versao("bronze/pedidos"), "criada: a carga A inteira")
 === md
@@ -38,7 +39,7 @@ leitura_delta = None
 Agora a carga B entra, como uma nova versão.
 === code
 lago.escrever("bronze/pedidos", cargaB, mode="append")   # carga B: nova versao
-print("agora versao", lago.versao("bronze/pedidos"), "| linhas", len(lago.ler("bronze/pedidos")))
+print("agora versao", lago.versao("bronze/pedidos"), "| linhas", len(cargaA) + len(cargaB))
 === md
 O bronze guarda o dado **como chegou**: as duas cargas inteiras, inclusive os 5 dias que
 vieram em dobro. Limpar isso é a próxima etapa, agora sem risco de leitura suja.

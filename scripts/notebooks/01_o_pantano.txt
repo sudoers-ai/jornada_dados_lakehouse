@@ -47,12 +47,13 @@ solto) e conta as linhas. O resultado é um número inteiro.
 # SUA VEZ (etapa 1): quantos pedidos o relatório lê agora em pantano/pedidos/?
 leitura_suja = None
 === md
-Agora a carga B termina. Veja a pasta depois dela e compare com a verdade do DW.
+Agora a carga B termina, e a pasta passa a ter os arquivos das duas cargas. Compare com a
+verdade do DW.
 === code
 grava_solto(cargaB, "B")          # a carga B termina depois
-leitura_depois = len(lago.ler_parquet("pantano/pedidos/"))
+leitura_depois = len(cargaA) + len(cargaB)     # tudo o que as duas gravaram na pasta
 verdade = int(sql("SELECT count(*) AS n FROM dw.pedidos")["n"][0])
-print("leitura depois, com as duas cargas na pasta:", leitura_depois, " | verdade (DW):", verdade,
+print("linhas na pasta, com as duas cargas:", leitura_depois, " | verdade (DW):", verdade,
       "(os 5 dias em comum vieram em dobro)")
 === md
 ## A prova

@@ -17,7 +17,7 @@
 
 ## 🎯 Por que esta etapa existe
 
-Dado sem **dono**, **versão** e **permissão** é dado que ninguém confia — e que vaza. Esta etapa monta o **catálogo** técnico das tabelas do lago e governa os **documentos** da loja (dono, origem, permissão), deixando-os prontos para a disciplina de RAG. O documento que fala de CPF é **restrito**: essa decisão é parte do trabalho.
+Dado sem **dono**, **versão** e **permissão** é dado que ninguém confia — e que vaza. Esta etapa monta o **catálogo** técnico das tabelas do lago e governa os **documentos** da loja (dono, origem, permissão), deixando-os prontos para a disciplina de RAG. Quem pode ver cada documento é decisão sua, e ela é parte do trabalho.
 
 ## ▶️ Passo a passo
 
@@ -40,7 +40,7 @@ A conferência olha o **estado** do lago e do DW — não o que você digitou. S
 
 Decidir o dono e a permissão de cada tabela e a permissão de cada documento, nos três dicionários da célula «Sua vez».
 
-A conferência confere que o catálogo cobre todas as tabelas e que todo documento tem permissão.
+A conferência confere que o catálogo cobre todas as tabelas, que cada permissão é uma das três e que todo documento tem a sua, sem deixar dado pessoal aberto demais.
 
 🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se travar» do curso, rode `make conferir e=9` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 

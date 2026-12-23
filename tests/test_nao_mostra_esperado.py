@@ -134,8 +134,31 @@ def dica_do_nao_bateu():
     return falhas
 
 
+def recusas():
+    """Texto onde se espera numero diz que falta um numero (sem a conferencia
+    quebrar), e o desenho da etapa 10 nao aceita qualquer palavra."""
+    falhas = []
+    for etapa, chave in ((2, "leitura_delta"), (3, "duplicadas_removidas"),
+                         (4, "linhas_com_canal"), (8, "arquivos_antes")):
+        outras = {(8, "arquivos_depois"): 14} if etapa == 8 else {}
+        try:
+            texto = relatorio(etapa, {**outras, (etapa, chave): "muitas"})
+        except Exception as e:      # noqa: BLE001
+            texto = "quebrou: %r" % e
+        if "falta um número em %s" % chave not in texto:
+            falhas.append("etapa %d com texto em %s: nao diz que falta um numero:\n%s" % (etapa, chave, texto))
+    medidas = {(8, "arquivos_antes"): 8700, (8, "arquivos_depois"): 100}
+    for formato, coluna, recusa in (("parquet", "uf", "o formato 'parquet'"),
+                                    ("delta", "dia", "particionada por 'dia'")):
+        texto = relatorio(10, {**medidas, (10, "formato"): formato,
+                               (10, "particionar_gold_por"): coluna, (10, "ganho_compactacao"): 87.0})
+        if not any("❌" in ln and recusa in ln for ln in texto.splitlines()):
+            falhas.append("etapa 10 aceitou formato=%s particao=%s:\n%s" % (formato, coluna, texto))
+    return falhas
+
+
 def main():
-    falhas = dica_do_nao_bateu()
+    falhas = dica_do_nao_bateu() + recusas()
     for etapa, respostas, digitado, certo in CASOS:
         texto = relatorio(etapa, respostas)
         ruim = [ln for ln in texto.splitlines() if "❌" in ln and "(%s)" % digitado in ln
