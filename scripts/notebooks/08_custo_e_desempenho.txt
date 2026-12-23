@@ -23,7 +23,7 @@ if gold is not None:
     for d in dias:
         fatia = gold[gold["dia"] == d]
         lago.escrever("gold/faturamento_part", fatia, mode=("overwrite" if primeiro else "append"),
-                      partition_by=["uf"])
+                      partition_by=["uf"], schema_mode=("overwrite" if primeiro else None))
         primeiro = False
     arquivos_antes = lago.arquivos("gold/faturamento_part")
     print("arquivos antes da compactacao:", arquivos_antes)

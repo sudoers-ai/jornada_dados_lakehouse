@@ -259,8 +259,9 @@ def _gold_bate_dw(rel, nome="gold/faturamento_dia", versao=None):
     dwg["qtd_pedidos"] = dwg["qtd_pedidos"].astype(int)
     dwg["faturamento"] = dwg["faturamento"].astype(float).round(2)
     if len(g) != len(dwg):
-        rel.erro("a gold tem %s linhas, e o painel do DW tem %s" % (_fmt(len(g)), _fmt(len(dwg))),
-                 "a gold e faturamento por dia e uf, so dos pedidos pagos")
+        rel.erro("a tabela %s tem %s linhas, e o painel do DW tem %s" % (nome, _fmt(len(g)), _fmt(len(dwg))),
+                 "a gold e faturamento por dia e uf, so dos pedidos pagos" if nome == "gold/faturamento_dia"
+                 else "ela é uma cópia da gold: com a gold certa (etapa 5), rode %s desde a primeira célula" % notebook(8))
         return False
     juntas = g.merge(dwg, on=["dia", "uf"], suffixes=("_sua", "_dw"), how="outer", indicator=True)
     so_sua = (juntas["_merge"] == "left_only").sum()

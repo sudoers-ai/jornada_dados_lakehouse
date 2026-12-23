@@ -9,6 +9,8 @@ limpo, com um **contrato** na promoção: um pedido por `id_pedido`, tipos certo
 from liga import lago, sql, responder, conferir
 import pandas as pd
 
+if not lago.existe("bronze/pedidos") or lago.versao("bronze/pedidos") < 1:
+    raise RuntimeError("o bronze ainda não tem as duas cargas: rode o notebook 02 desde a primeira célula")
 bronze = lago.ler("bronze/pedidos", versao=1)   # a versão 1: as duas cargas, como chegaram
 print("bronze (como chegou):", len(bronze), "linhas")
 === md
