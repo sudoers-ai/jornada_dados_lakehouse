@@ -11,8 +11,10 @@ O que e conferido:
   4. cada roteiro de etapa (trilha/NN/README.md) tem a prova (make conferir e=N)
      e uma secao "Sua vez";
   5. cada notebook da trilha tem uma secao "Sua vez" e chama conferir(N);
-  6. os notebooks estao SEM saida (o aluno os recebe limpos).
+  6. os notebooks estao SEM saida (o aluno os recebe limpos);
+  7. a celula «# SUA VEZ (etapa N)» de cada notebook vem em branco.
 """
+import ast
 import json
 import os
 import re
@@ -105,6 +107,22 @@ for n in range(1, N_ETAPAS + 1):
         erros.append("notebooks/%s: nao tem a secao 'Sua vez'" % nbs[0])
     if ("conferir(%d)" % n) not in code:
         erros.append("notebooks/%s: nao chama conferir(%d)" % (nbs[0], n))
+
+# 5b. a «Sua vez» vem em branco: a celula marcada so atribui None ou {} ---
+for n in range(1, N_ETAPAS + 1):
+    for nb in [p for p in os.listdir(os.path.join(RAIZ, "notebooks")) if re.match(r"%02d_" % n, p)]:
+        marcadas = ["".join(c["source"]) for c in json.loads(ler(os.path.join("notebooks", nb)))["cells"]
+                    if c["cell_type"] == "code" and "".join(c["source"]).startswith("# SUA VEZ (etapa %d)" % n)]
+        if len(marcadas) != 1:
+            erros.append("notebooks/%s: precisa de uma celula «# SUA VEZ (etapa %d)»" % (nb, n))
+            continue
+        for no in ast.parse(marcadas[0]).body:
+            vazio = isinstance(no, ast.Assign) and (
+                (isinstance(no.value, ast.Constant) and no.value.value is None)
+                or (isinstance(no.value, ast.Dict) and not no.value.keys))
+            if not vazio:
+                erros.append("notebooks/%s: a «Sua vez» veio preenchida" % nb)
+                break
 
 # 6. notebooks sem saida ---------------------------------------------------
 for nb in sorted(arquivos(".ipynb")):

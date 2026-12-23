@@ -14,8 +14,9 @@ Alguém rodou um `DELETE` errado na gold e apagou um estado inteiro. Num arquivo
 ## ▶️ Passo a passo
 
 1. Abra **`notebooks/07_voltar_no_tempo.ipynb`** no JupyterLab (`make jupyter` mostra o endereço).
-2. Rode as células em ordem, lendo o texto de cada seção. O código já vem pronto: a sua parte é entender o que cada passo faz e observar os números.
-3. Rode a última célula, a prova.
+2. Rode as células em ordem, lendo o texto de cada seção. As células da aula já vêm prontas.
+3. Na célula que começa com `# SUA VEZ`, escreva a sua parte (está descrita abaixo e no próprio notebook). Com ela em branco, a etapa não fecha.
+4. Rode as células seguintes e a última, a prova.
 
 ## ✅ A prova
 
@@ -29,13 +30,15 @@ A conferência olha o **estado** do lago e do DW — não o que você digitou. S
 
 ## ✍️ Sua vez
 
-O notebook grava para qual versão você restaurou a gold. A conferência confere que ela voltou ao estado certo, batendo com o DW.
+Ler o histórico da gold e preencher `versao_certa`: o número da versão para onde a tabela deve voltar.
+
+A conferência confere que a gold voltou ao estado certo, batendo com o DW.
 
 🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se travar» do curso, rode `make conferir e=7` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ## ✅ Antes de seguir
 
-* [ ] Rodei o notebook inteiro, sem erro
+* [ ] Escrevi a minha «Sua vez» e rodei o notebook inteiro, sem erro
 * [ ] `make conferir e=7` terminou com **✅ Etapa 7 concluída**
 
 ---

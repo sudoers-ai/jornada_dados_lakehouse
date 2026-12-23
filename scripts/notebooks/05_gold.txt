@@ -9,19 +9,32 @@ dos pedidos **pagos**. O teste é duro: os números têm que **bater com o DW**,
 from liga import lago, sql, responder, conferir
 import pandas as pd
 
-silver = lago.ler("silver/pedidos")
-silver["dia"] = pd.to_datetime(silver["dt_pedido"]).dt.date.astype(str)
+silver = lago.ler_da_etapa("silver/pedidos", 3)
+if silver is not None:
+    silver["dia"] = pd.to_datetime(silver["dt_pedido"]).dt.date.astype(str)
+    print("silver:", len(silver), "linhas | colunas:", list(silver.columns))
 === md
 ## 5.1 Faturamento por dia e UF (só pagos)
-=== code
-pagos = silver[silver["status"] == "pago"]
-gold = (pagos.groupby(["dia", "uf"])
-        .agg(qtd_pedidos=("id_pedido", "count"), faturamento=("valor", "sum"))
-        .reset_index())
-lago.escrever("gold/faturamento_dia", gold, mode="overwrite")
-print("gold:", len(gold), "linhas | faturamento total R$", int(gold["faturamento"].sum()))
-=== md
+
+A gold responde uma pergunta só: quanto se faturou em cada **dia** e **UF**, contando apenas
+os pedidos com `status` igual a `"pago"`.
+
 ## ✍️ Sua vez
+
+Monte a `gold` a partir da `silver`: um DataFrame com uma linha por dia e UF e as colunas
+`dia`, `uf`, `qtd_pedidos` (quantos pedidos) e `faturamento` (soma de `valor`). Troque o
+`None` na célula abaixo (pode usar mais de uma linha).
+=== code
+# SUA VEZ (etapa 5): colunas dia, uf, qtd_pedidos, faturamento, só dos pedidos pagos
+gold = None
+=== code
+if gold is None:
+    print("a gold ainda está vazia: preencha a célula «Sua vez» acima e rode de novo")
+else:
+    lago.escrever("gold/faturamento_dia", gold, mode="overwrite", schema_mode="overwrite")
+    print("gold:", len(gold), "linhas | faturamento total R$", int(gold["faturamento"].sum()))
+=== md
+## A prova
 
 A conferência compara a sua gold com o painel oficial do DW (`dw.faturamento_dia`),
 linha a linha. Se bater, a etapa fecha.

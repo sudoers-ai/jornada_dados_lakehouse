@@ -10,6 +10,9 @@ pegou metade de cada uma. Vamos reproduzir a falha — é ela que o Delta Lake v
 from liga import lago, sql, responder, conferir
 import pandas as pd
 
+# cada execução começa com a pasta do pântano vazia
+lago.apagar_prefixo("pantano/pedidos/")
+
 # a origem: os pedidos que a loja exportou (a "verdade" transacional)
 fonte = lago.fonte()
 dias = sorted(fonte["dt_pedido"].dt.date.unique())
@@ -28,26 +31,35 @@ def grava_solto(df, prefixo):
         lago.escrever_parquet("pantano/pedidos/%s_%s.parquet" % (prefixo, mes), parte)
 
 grava_solto(cargaA, "A")          # a carga A termina
-print("carga A gravou", len(cargaA), "pedidos")
+print("a carga A terminou: os arquivos A_*.parquet estão na pasta")
 === md
 ## 1.2 A leitura no meio da escrita
 
-Enquanto a carga B ainda não terminou, o relatório lê a pasta inteira. Veja o que ele
-conta — e compare com a verdade do DW.
-=== code
-leitura_suja = len(lago.ler_parquet("pantano/pedidos/"))
-verdade = int(sql("SELECT count(*) AS n FROM dw.pedidos")["n"][0])
-print("leitura NO MEIO da escrita:", leitura_suja, " | verdade (DW):", verdade)
+A carga A terminou. A carga B ainda **não**. O relatório não sabe disso e lê a pasta
+inteira agora.
 
-grava_solto(cargaB, "B")          # a carga B termina depois
-leitura_depois = len(lago.ler_parquet("pantano/pedidos/"))
-print("leitura depois, com as duas cargas na pasta:", leitura_depois,
-      "(os 5 dias em comum vieram em dobro)")
-=== md
 ## ✍️ Sua vez
 
-A leitura no meio da escrita não bate com a verdade: é o pântano. Grave o número que ela
-devolveu — a conferência confirma que você viu a inconsistência.
+Quantos pedidos o relatório enxerga **neste momento**? Na célula abaixo, troque o `None`
+pelo código que lê a pasta `pantano/pedidos/` (o `lago` tem uma função para ler Parquet
+solto) e conta as linhas. O resultado é um número inteiro.
+=== code
+# SUA VEZ (etapa 1): quantos pedidos o relatório lê agora em pantano/pedidos/?
+leitura_suja = None
+=== md
+Agora a carga B termina, e a pasta passa a ter os arquivos das duas cargas. Compare com a
+verdade do DW.
+=== code
+grava_solto(cargaB, "B")          # a carga B termina depois
+leitura_depois = len(cargaA) + len(cargaB)     # tudo o que as duas gravaram na pasta
+verdade = int(sql("SELECT count(*) AS n FROM dw.pedidos")["n"][0])
+print("linhas na pasta, com as duas cargas:", leitura_depois, " | verdade (DW):", verdade,
+      "(os 5 dias em comum vieram em dobro)")
+=== md
+## A prova
+
+A leitura no meio da escrita não bate com a verdade: é o pântano. Esta célula grava o seu
+número e confere.
 === code
 responder(1, "leitura_suja", leitura_suja)
 conferir(1)

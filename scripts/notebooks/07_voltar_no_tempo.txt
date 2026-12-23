@@ -8,23 +8,48 @@ guardada: dá para **voltar no tempo** (`time travel`) e restaurar a versão cer
 === code
 from liga import lago, sql, responder, conferir
 
-versao_boa = lago.versao("gold/faturamento_dia")
-print("versao boa, antes do acidente:", versao_boa, "| linhas:", len(lago.ler("gold/faturamento_dia")))
+tem_gold = lago.existe("gold/faturamento_dia")
+if tem_gold:
+    print("gold antes do acidente:", len(lago.ler("gold/faturamento_dia")), "linhas")
+else:
+    print("falta a gold: faça a «Sua vez» da etapa 5 (notebooks/05_gold.ipynb)")
 === md
 ## 7.1 O DELETE errado
 === code
-lago.dt("gold/faturamento_dia").delete("uf = 'SP'")
-print("depois do DELETE errado:", len(lago.ler("gold/faturamento_dia")), "linhas (sumiu SP!)")
+if tem_gold:
+    lago.dt("gold/faturamento_dia").delete("uf = 'SP'")
+    print("depois do DELETE errado:", len(lago.ler("gold/faturamento_dia")), "linhas (sumiu SP!)")
 === md
-## 7.2 Restaurar a versão certa
+## 7.2 O histórico da tabela
 
-`restore` reescreve a tabela com o conteúdo da versão boa — e isso também vira uma nova
-versão (o histórico nunca se perde).
+Cada gravação virou uma versão, com o número e a operação que a criou. A mais nova vem primeiro.
 === code
-lago.dt("gold/faturamento_dia").restore(versao_boa)
-print("restaurada para a versao", versao_boa, "| linhas:", len(lago.ler("gold/faturamento_dia")))
+if tem_gold:
+    for h in lago.historico("gold/faturamento_dia"):
+        print("versao", h["version"], "|", h["operation"])
 === md
+## 7.3 Restaurar a versão certa
+
+`restore` reescreve a tabela com o conteúdo de uma versão antiga, e isso também vira uma
+nova versão (o histórico nunca se perde).
+
 ## ✍️ Sua vez
+
+Leia o histórico acima e escolha a versão para onde voltar. Troque o `None` pelo número
+dela (um inteiro). Enquanto a gold não voltar ao certo, as etapas 5 e 6 também não conferem.
 === code
-responder(7, "versao_restaurada", versao_boa)
+# SUA VEZ (etapa 7): o número da versão para onde a gold deve voltar
+versao_certa = None
+=== code
+versao_restaurada = None
+if versao_certa is None:
+    print("a gold continua sem SP: preencha a célula «Sua vez» acima e rode de novo")
+elif tem_gold:
+    lago.dt("gold/faturamento_dia").restore(versao_certa)
+    versao_restaurada = versao_certa
+    print("restaurada para a versao", versao_restaurada, "| linhas:", len(lago.ler("gold/faturamento_dia")))
+=== md
+## A prova
+=== code
+responder(7, "versao_restaurada", versao_restaurada)
 conferir(7)

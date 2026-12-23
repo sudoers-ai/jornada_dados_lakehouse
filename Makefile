@@ -133,7 +133,7 @@ cenarios:    ## os chamados do dia a dia: abertos, resolvidos e as dicas vistas
 notebooks:   ## (manutencao) gera notebooks/*.ipynb a partir de scripts/notebooks/*.txt
 	@$(NO_JUPYTER) python scripts/gerar_notebooks.py
 
-testar-trilha: ## (manutencao) executa todos os notebooks, em ordem, e confere
+testar-trilha: ## (manutencao) executa os notebooks como o aluno os recebe: cada etapa reprova
 	@$(NO_JUPYTER) python tests/testar_trilha.py $(args)
 
 testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA testa tambem as solucoes
@@ -158,10 +158,11 @@ testar-sem-solucao: ## (prova) etapas e chamados reprovam sem solucao, + sentine
 	@$(MAKE) --no-print-directory testar-docs
 	@bash scripts/esperar.sh
 	@$(NO_JUPYTER) python tests/testar_sem_solucao.py
+	@$(NO_JUPYTER) python tests/testar_trilha.py
 	@$(MAKE) --no-print-directory testar-cenarios
 
-testar-com-solucao: subir ## (prova privada) aplica as solucoes e confere (SOLUCOES=<pasta>)
+testar-com-solucao: subir ## aplica as solucoes e confere (SOLUCOES=<pasta>)
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta>" && exit 1)
 	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
 	@$(MAKE) --no-print-directory testar-cenarios s=$(SOLUCOES)
-	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(NO_JUPYTER) python tests/testar_trilha.py
+	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(NO_JUPYTER) python tests/testar_trilha.py --com-solucao

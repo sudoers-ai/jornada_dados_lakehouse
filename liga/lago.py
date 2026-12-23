@@ -9,6 +9,7 @@ Atalhos para os notebooks e para a conferencia:
 
     lago.escrever("bronze/pedidos", df, mode="append")   grava uma tabela Delta
     lago.ler("bronze/pedidos")                            le como DataFrame
+    lago.ler_da_etapa("silver/pedidos", 3)                le, ou avisa qual etapa cria a tabela
     lago.dt("bronze/pedidos")                             a DeltaTable (versao, historico, merge...)
     lago.versao("bronze/pedidos")                         o numero da versao atual
     lago.existe("bronze/pedidos")                         a tabela ja existe?
@@ -26,6 +27,7 @@ import pyarrow.parquet as pq
 from deltalake import DeltaTable, write_deltalake
 
 from gerador import loja_liga
+from liga.etapas import notebook
 
 BUCKET = "lakehouse"
 
@@ -139,6 +141,14 @@ def existe(nome):
 def ler(nome, versao=None):
     t = DeltaTable(uri(nome), storage_options=so(), version=versao)
     return t.to_pandas()
+
+
+def ler_da_etapa(nome, etapa):
+    """A tabela que nasce na «Sua vez» de outra etapa: o DataFrame, ou None com o aviso."""
+    if existe(nome):
+        return ler(nome)
+    print("  ainda falta a tabela %s: faça a «Sua vez» da etapa %d (%s)" % (nome, etapa, notebook(etapa)))
+    return None
 
 
 def versao(nome):

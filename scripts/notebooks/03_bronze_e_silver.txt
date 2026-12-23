@@ -7,32 +7,45 @@ O **bronze** é o dado como chegou (com os repetidos das duas cargas). O **silve
 limpo, com um **contrato** na promoção: um pedido por `id_pedido`, tipos certos, sem repetidos.
 === code
 from liga import lago, sql, responder, conferir
+import pandas as pd
 
-bronze = lago.ler("bronze/pedidos")
+if not lago.existe("bronze/pedidos") or lago.versao("bronze/pedidos") < 1:
+    raise RuntimeError("o bronze ainda não tem as duas cargas: rode o notebook 02 desde a primeira célula")
+bronze = lago.ler("bronze/pedidos", versao=1)   # a versão 1: as duas cargas, como chegaram
 print("bronze (como chegou):", len(bronze), "linhas")
 === md
-## 3.1 A regra de promoção: deduplicar por id_pedido
+## 3.1 A regra de promoção: um pedido por id_pedido
 
 Cada pedido tem um `id_pedido` único. As duas cargas trouxeram os 5 dias em comum em dobro:
 na promoção para silver, fica **uma** linha por pedido.
+
+## ✍️ Sua vez
+
+Monte a `silver`: um DataFrame do pandas com as linhas do `bronze`, **uma por
+`id_pedido`**, com as mesmas colunas. Troque o `None` na célula abaixo.
 === code
-import pandas as pd
-silver = bronze.sort_values("id_pedido").drop_duplicates("id_pedido", keep="last").copy()
-silver["dt_pedido"] = pd.to_datetime(silver["dt_pedido"])
-duplicadas = len(bronze) - len(silver)
-print("silver:", len(silver), "linhas |", duplicadas, "repetidas removidas")
+# SUA VEZ (etapa 3): o bronze com um pedido por id_pedido (um DataFrame do pandas)
+silver = None
 === md
 ## 3.2 O contrato passa, e o que saiu está contado
 
-Antes de gravar, confira o contrato: sem id nulo, valor positivo, UF preenchida.
+Antes de gravar, a célula confere o contrato: sem id nulo, valor positivo, UF preenchida.
 === code
-assert silver["id_pedido"].notna().all(), "id_pedido nulo"
-assert (silver["valor"] > 0).all(), "valor nao positivo"
-assert silver["uf"].notna().all(), "uf nula"
-lago.escrever("silver/pedidos", silver, mode="overwrite")
-print("silver gravada. contrato ok. removidas:", duplicadas)
+duplicadas = None
+if silver is None:
+    print("a silver ainda está vazia: preencha a célula «Sua vez» acima e rode de novo")
+else:
+    silver = silver.copy()
+    silver["dt_pedido"] = pd.to_datetime(silver["dt_pedido"])
+    duplicadas = len(bronze) - len(silver)
+    print("silver:", len(silver), "linhas |", duplicadas, "repetidas removidas")
+    assert silver["id_pedido"].notna().all(), "id_pedido nulo"
+    assert (silver["valor"] > 0).all(), "valor nao positivo"
+    assert silver["uf"].notna().all(), "uf nula"
+    lago.escrever("silver/pedidos", silver, mode="overwrite", schema_mode="overwrite")
+    print("silver gravada. contrato ok.")
 === md
-## ✍️ Sua vez
+## A prova
 === code
 responder(3, "duplicadas_removidas", duplicadas)
 conferir(3)

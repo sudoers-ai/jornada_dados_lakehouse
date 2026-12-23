@@ -17,13 +17,14 @@
 
 ## 🎯 Por que esta etapa existe
 
-Dado sem **dono**, **versão** e **permissão** é dado que ninguém confia — e que vaza. Esta etapa monta o **catálogo** técnico das tabelas do lago e governa os **documentos** da loja (dono, origem, permissão), deixando-os prontos para a disciplina de RAG. O documento que fala de CPF é **restrito**: essa decisão é parte do trabalho.
+Dado sem **dono**, **versão** e **permissão** é dado que ninguém confia — e que vaza. Esta etapa monta o **catálogo** técnico das tabelas do lago e governa os **documentos** da loja (dono, origem, permissão), deixando-os prontos para a disciplina de RAG. Quem pode ver cada documento é decisão sua, e ela é parte do trabalho.
 
 ## ▶️ Passo a passo
 
 1. Abra **`notebooks/09_catalogo_e_documentos.ipynb`** no JupyterLab (`make jupyter` mostra o endereço).
-2. Rode as células em ordem, lendo o texto de cada seção. O código já vem pronto: a sua parte é entender o que cada passo faz e observar os números.
-3. Rode a última célula, a prova.
+2. Rode as células em ordem, lendo o texto de cada seção. As células da aula já vêm prontas.
+3. Na célula que começa com `# SUA VEZ`, escreva a sua parte (está descrita abaixo e no próprio notebook). Com ela em branco, a etapa não fecha.
+4. Rode as células seguintes e a última, a prova.
 
 ## ✅ A prova
 
@@ -37,13 +38,15 @@ A conferência olha o **estado** do lago e do DW — não o que você digitou. S
 
 ## ✍️ Sua vez
 
-Aqui a sua vez é decidir o dono e a permissão de cada tabela e de cada documento. A conferência confere que o catálogo cobre todas as tabelas e que todo documento tem permissão.
+Decidir o dono e a permissão de cada tabela e a permissão de cada documento, nos três dicionários da célula «Sua vez».
+
+A conferência confere que o catálogo cobre todas as tabelas, que cada permissão é uma das três e que todo documento tem a sua, sem deixar dado pessoal aberto demais.
 
 🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se travar» do curso, rode `make conferir e=9` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ## ✅ Antes de seguir
 
-* [ ] Rodei o notebook inteiro, sem erro
+* [ ] Escrevi a minha «Sua vez» e rodei o notebook inteiro, sem erro
 * [ ] `make conferir e=9` terminou com **✅ Etapa 9 concluída**
 
 ---
