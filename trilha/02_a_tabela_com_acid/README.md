@@ -38,7 +38,7 @@ A conferência olha o **estado** do lago e do DW — não o que você digitou. S
 
 O notebook grava a leitura feita durante a 2ª carga. A conferência confirma que ela é uma **versão fechada** (a carga A inteira), e não uma mistura.
 
-Travou de vez? `make gabarito e=2` roda o notebook da etapa por você.
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se travar» do curso, rode `make conferir e=2` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ## ✅ Antes de seguir
 

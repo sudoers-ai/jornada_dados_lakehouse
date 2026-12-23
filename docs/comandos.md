@@ -11,7 +11,6 @@ está em `make ajuda`.
 | `make subir` | `docker compose up -d` + espera + carga do DW |
 | `make status` | lê o estado dos containers e roda o placar da trilha |
 | `make conferir e=N` | `docker compose exec jupyter python -m liga.conferir N` |
-| `make gabarito e=N` | executa o notebook da etapa dentro do jupyter |
 | `make carregar` | `python -m carga.carregar` dentro do jupyter |
 | `make psql` | abre o `psql` no container do PostgreSQL |
 | `make minio` | mostra o endereço do console do MinIO |

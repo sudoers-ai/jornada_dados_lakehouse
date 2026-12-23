@@ -96,7 +96,6 @@ ambiente: `make cenarios` lista; `make cenario c=j1` abre o primeiro.
 | `make subir` | sobe tudo e carrega o DW |
 | `make status` | onde eu parei? (serviços e placar) |
 | `make conferir e=N` | a prova de uma etapa |
-| `make gabarito e=N` | roda o notebook da etapa por você |
 | `make progresso` | o seu placar na trilha |
 | `make cenario c=j1` | abre um chamado do dia a dia |
 | `make derruba` | para os containers (mantém os dados) |
