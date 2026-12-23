@@ -19,23 +19,31 @@ cargaB = fonte[fonte["dt_pedido"].dt.date >= dias[45]]
 termina quando está inteira.
 === code
 lago.escrever("bronze/pedidos", cargaA, mode="overwrite")
-print("versao", lago.versao("bronze/pedidos"), "| linhas", len(lago.ler("bronze/pedidos")))
+print("versao", lago.versao("bronze/pedidos"), "criada: a carga A inteira")
 === md
 ## 2.2 A leitura durante a 2ª carga
 
-Agora a carga B vai entrar. **Antes** de ela terminar, o relatório lê a tabela: ele vê a
-versão fechada da carga A — não uma mistura.
-=== code
-leitura_delta = len(lago.ler("bronze/pedidos"))
-print("leitura durante a 2a carga (versao fechada da carga A):", leitura_delta)
+Agora a carga B vai entrar. **Antes** de ela terminar, o relatório lê a tabela: ele vê uma
+versão fechada, não uma mistura.
 
+## ✍️ Sua vez
+
+Seja o relatório: quantas linhas ele lê em `bronze/pedidos` **agora**, antes da carga B?
+Troque o `None` pelo código que lê a tabela Delta com o `lago` e conta as linhas. O
+resultado é um número inteiro.
+=== code
+# SUA VEZ (etapa 2): quantas linhas o relatório lê em bronze/pedidos antes da carga B?
+leitura_delta = None
+=== md
+Agora a carga B entra, como uma nova versão.
+=== code
 lago.escrever("bronze/pedidos", cargaB, mode="append")   # carga B: nova versao
 print("agora versao", lago.versao("bronze/pedidos"), "| linhas", len(lago.ler("bronze/pedidos")))
 === md
 O bronze guarda o dado **como chegou**: as duas cargas inteiras, inclusive os 5 dias que
-vieram em dobro. Limpar isso é a próxima etapa — mas agora, sem risco de leitura suja.
+vieram em dobro. Limpar isso é a próxima etapa, agora sem risco de leitura suja.
 
-## ✍️ Sua vez
+## A prova
 === code
 responder(2, "leitura_delta", leitura_delta)
 conferir(2)

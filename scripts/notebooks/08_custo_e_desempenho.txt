@@ -9,33 +9,50 @@ Muitos arquivos pequenos deixam a leitura lenta e cara. Vamos **particionar** po
 from liga import lago, sql, responder, conferir
 import pandas as pd
 
-gold = lago.ler("gold/faturamento_dia")
-dias = sorted(gold["dia"].unique())
+gold = lago.ler_da_etapa("gold/faturamento_dia", 5)
+if gold is not None:
+    dias = sorted(gold["dia"].unique())
 === md
 ## 8.1 O problema: um arquivo por dia (muitos pequenos)
 
 Simulamos uma carga que grava um arquivo por dia, particionada por UF.
 === code
-primeiro = True
-for d in dias:
-    fatia = gold[gold["dia"] == d]
-    lago.escrever("gold/faturamento_part", fatia, mode=("overwrite" if primeiro else "append"),
-                  partition_by=["uf"])
-    primeiro = False
-arquivos_antes = lago.arquivos("gold/faturamento_part")
-print("arquivos antes da compactacao:", arquivos_antes)
+arquivos_antes = None
+if gold is not None:
+    primeiro = True
+    for d in dias:
+        fatia = gold[gold["dia"] == d]
+        lago.escrever("gold/faturamento_part", fatia, mode=("overwrite" if primeiro else "append"),
+                      partition_by=["uf"])
+        primeiro = False
+    arquivos_antes = lago.arquivos("gold/faturamento_part")
+    print("arquivos antes da compactacao:", arquivos_antes)
 === md
 ## 8.2 Compactar
 
-`optimize.compact()` junta os arquivos pequenos de cada partição em poucos grandes. Os dados
-não mudam — só a forma como estão guardados.
-=== code
-lago.dt("gold/faturamento_part").optimize.compact()
-arquivos_depois = lago.arquivos("gold/faturamento_part")
-print("arquivos depois:", arquivos_depois, "| de", arquivos_antes, "para", arquivos_depois)
-=== md
+Compactar junta os arquivos pequenos de cada partição em poucos grandes. Os dados não mudam,
+só a forma como estão guardados.
+
 ## ✍️ Sua vez
+
+Compacte a tabela `gold/faturamento_part`. Troque o `None` pela chamada que faz isso: parta
+de `lago.dt(...)`, que devolve a tabela Delta, e use as operações de otimização dela
+(`optimize`). O que a chamada devolve fica em `metricas`.
 === code
-responder(8, "arquivos_antes", arquivos_antes)
-responder(8, "arquivos_depois", arquivos_depois)
+# SUA VEZ (etapa 8): a chamada que compacta gold/faturamento_part
+metricas = None
+=== code
+compactou = False
+if arquivos_antes is not None:
+    arquivos_depois = lago.arquivos("gold/faturamento_part")
+    compactou = arquivos_depois < arquivos_antes
+    if compactou:
+        print("arquivos depois:", arquivos_depois, "| de", arquivos_antes, "para", arquivos_depois)
+    else:
+        print("a tabela continua com", arquivos_depois, "arquivos: compacte na célula «Sua vez» acima")
+=== md
+## A prova
+=== code
+responder(8, "arquivos_antes", arquivos_antes if compactou else None)
+responder(8, "arquivos_depois", arquivos_depois if compactou else None)
 conferir(8)

@@ -74,7 +74,7 @@ class Rel:
 def _exige_tabela(rel, nome, etapa):
     if not lago.existe(nome):
         rel.erro("a tabela %s ainda nao existe no lago" % nome,
-                 "ela e construida na etapa %d: %s" % (etapa, notebook(etapa)))
+                 "ela nasce na etapa %d: preencha a célula «Sua vez» de %s e rode o notebook" % (etapa, notebook(etapa)))
         return False
     return True
 
@@ -82,7 +82,8 @@ def _exige_tabela(rel, nome, etapa):
 def _exige_resposta(rel, etapa, chave, como):
     v = minha_resposta(etapa, chave)
     if v is None:
-        rel.erro("falta a sua medicao: responder(%d, \"%s\", ...)" % (etapa, chave), como)
+        rel.erro("falta a sua resposta: %s" % chave, como,
+                 "preencha a célula «Sua vez» de %s e rode o notebook até o fim" % notebook(etapa))
     return v
 
 
@@ -91,12 +92,12 @@ def e1(rel):
     objs = [o for o in lago.listar("pantano/") if o.endswith(".parquet")]
     if not objs:
         rel.erro("nao ha arquivos Parquet soltos em pantano/ no lago",
-                 "rode o notebook 01: ele grava as duas cargas como arquivos soltos")
+                 "rode o notebook %s: ele grava as duas cargas como arquivos soltos" % notebook(1))
         return
     rel.ok("as duas cargas foram gravadas como %d arquivos Parquet soltos (pantano/)" % len(objs))
     verdade = int(_val("SELECT count(*) FROM dw.pedidos"))
     suja = _exige_resposta(rel, 1, "leitura_suja",
-                           "grave o numero que a leitura no meio da escrita devolveu")
+                           "é o número de linhas que o relatório leu com a pasta no meio da escrita")
     if suja is None:
         return
     suja = int(suja)
@@ -132,7 +133,7 @@ def e2(rel):
     dias = sorted(f["dt_pedido"].dt.date.unique())
     carga_a = int((f["dt_pedido"].dt.date <= dias[49]).sum())
     lido = _exige_resposta(rel, 2, "leitura_delta",
-                           "grave o numero que a leitura durante a 2a carga devolveu")
+                           "é o número de linhas que o relatório leu durante a 2a carga")
     if lido is not None and int(lido) != carga_a:
         rel.erro("a sua leitura (%s) nao e a de uma versao fechada (a carga A inteira)"
                  % _fmt(lido),
@@ -162,7 +163,7 @@ def e3(rel):
     if silver["id_pedido"].duplicated().any():
         rel.erro("ha id_pedido repetido na silver: o grao e um pedido por linha")
     removidas = _exige_resposta(rel, 3, "duplicadas_removidas",
-                                "grave quantas linhas repetidas a silver removeu (bronze - silver)")
+                                "são as linhas repetidas que a silver removeu (bronze - silver)")
     if removidas is not None:
         esperado = _raw_esperado() - verdade
         if int(removidas) != esperado:
@@ -179,12 +180,13 @@ def e4(rel):
             return
     if "canal" not in _colunas("bronze/pedidos"):
         rel.erro("bronze/pedidos ainda nao tem a coluna nova 'canal'",
-                 "reingira os ultimos dias com a coluna, usando evolucao de esquema (schema_mode='merge')")
+                 "rode %s: ele reingere os ultimos dias com a coluna, por evolucao de esquema" % notebook(4))
     else:
         rel.ok("bronze/pedidos ganhou a coluna 'canal' sem recriar a tabela (evolucao de esquema)")
     silver = lago.ler("silver/pedidos")
     if "canal" not in silver.columns:
-        rel.erro("a silver nao foi repromovida com a coluna 'canal'")
+        rel.erro("a silver nao foi repromovida com a coluna 'canal'",
+                 "preencha a célula «Sua vez» de %s e rode o notebook" % notebook(4))
         return
     verdade = int(_val("SELECT count(*) FROM dw.pedidos"))
     if len(silver) != verdade:
@@ -194,7 +196,7 @@ def e4(rel):
     else:
         rel.ok("a silver segue com %s linhas: a carga antiga e a nova convivem sem duplicar" % _fmt(verdade))
     com = int(silver["canal"].notna().sum())
-    gravado = _exige_resposta(rel, 4, "linhas_com_canal", "grave quantas linhas da silver ja tem canal preenchido")
+    gravado = _exige_resposta(rel, 4, "linhas_com_canal", "são as linhas da silver com canal preenchido")
     if gravado is not None and com == 0:
         rel.erro("nenhuma linha da silver tem canal: a reingestao nao chegou na silver")
     elif gravado is not None and int(gravado) != com:
@@ -252,6 +254,8 @@ def e6(rel):
     if not _exige_tabela(rel, "gold/faturamento_dia", 5):
         return
     if not _gold_bate_dw(rel):
+        rel.erro("a gold esta diferente do painel",
+                 "um MERGE com a chave errada estraga outros dias: refaça a gold em %s e depois rode %s" % (notebook(5), notebook(6)))
         return
     v = lago.versao("gold/faturamento_dia")
     if v < 1:
@@ -260,7 +264,7 @@ def e6(rel):
     else:
         rel.ok("a gold tem historico de versoes (%d): a carga incremental foi um MERGE" % v)
     proc = _exige_resposta(rel, 6, "linhas_processadas",
-                           "grave quantas linhas a carga incremental processou (so o ultimo dia)")
+                           "são as linhas que a carga incremental processou (so o ultimo dia)")
     total = int(_val("SELECT count(*) FROM dw.faturamento_dia"))
     if proc is not None and int(proc) >= total:
         rel.erro("a incremental processou %s linhas, quase a gold inteira (%s)" % (_fmt(proc), _fmt(total)),
@@ -275,9 +279,9 @@ def e7(rel):
     hist = len(lago.historico("gold/faturamento_dia"))
     if not _gold_bate_dw(rel):
         rel.erro("depois do DELETE errado, a gold ainda nao voltou ao certo",
-                 "use a viagem no tempo: restore para a versao anterior ao DELETE")
+                 "use a viagem no tempo: na célula «Sua vez» de %s, escolha no histórico a versão certa" % notebook(7))
         return
-    v = _exige_resposta(rel, 7, "versao_restaurada", "grave para qual versao voce restaurou a gold")
+    v = _exige_resposta(rel, 7, "versao_restaurada", "é a versao para onde voce restaurou a gold")
     if v is not None:
         rel.ok("a gold voltou ao certo pela versao %s (viagem no tempo), com %d versoes no historico"
                % (_fmt(v), hist))
@@ -287,8 +291,8 @@ def e8(rel):
     if not _exige_tabela(rel, "gold/faturamento_part", 8):
         return
     atual = lago.arquivos("gold/faturamento_part")
-    antes = _exige_resposta(rel, 8, "arquivos_antes", "grave quantos arquivos a tabela tinha ANTES de compactar")
-    depois = _exige_resposta(rel, 8, "arquivos_depois", "grave quantos arquivos ficaram DEPOIS de compactar")
+    antes = _exige_resposta(rel, 8, "arquivos_antes", "são os arquivos que a tabela tinha ANTES de compactar")
+    depois = _exige_resposta(rel, 8, "arquivos_depois", "são os arquivos que ficaram DEPOIS de compactar")
     if antes is None or depois is None:
         return
     antes, depois = int(antes), int(depois)
@@ -306,7 +310,8 @@ def e8(rel):
 def e9(rel):
     for nome, etapa in (("governanca/catalogo", 9), ("governanca/documentos", 9)):
         if not lago.existe(nome):
-            rel.erro("%s ainda nao existe" % nome, "a etapa 9 cria o catalogo e os documentos governados")
+            rel.erro("%s ainda nao existe" % nome,
+                     "preencha a célula «Sua vez» de %s (donos e permissões) e rode o notebook" % notebook(9))
             return
     cat = lago.ler("governanca/catalogo")
     alvo = {"bronze/pedidos", "silver/pedidos", "gold/faturamento_dia", "gold/faturamento_part"}
@@ -317,7 +322,8 @@ def e9(rel):
         if col not in cat.columns:
             rel.erro("o catalogo nao tem a coluna '%s' (todo dado precisa de dono, versao e permissao)" % col)
             return
-    vazios = cat[cat[["dono", "versao", "permissao"]].isna().any(axis=1)]
+    vazios = cat[cat[["dono", "versao", "permissao"]].isna().any(axis=1)
+                 | (cat["dono"].astype(str).str.strip() == "") | (cat["permissao"].astype(str).str.strip() == "")]
     if len(vazios):
         rel.erro("ha tabelas no catalogo sem dono, versao ou permissao (%s)" % _fmt(len(vazios)))
     elif not faltam:
@@ -328,18 +334,19 @@ def e9(rel):
     if len(docs) != esperado_docs:
         rel.erro("ha %s documentos governados, esperado %s (um por documento da loja)"
                  % (_fmt(len(docs)), _fmt(esperado_docs)))
-    elif "permissao" not in docs.columns or not set(docs["permissao"].dropna().astype(str)) <= permitidas:
+    elif ("permissao" not in docs.columns or docs["permissao"].isna().any()
+          or not set(docs["permissao"].astype(str)) <= permitidas):
         rel.erro("todo documento precisa de uma permissao (publico, interno ou restrito)",
-                 "o documento de privacidade (CPF) tem que ser 'restrito'")
+                 "preencha permissao_doc na célula «Sua vez» de %s, um para cada id" % notebook(9))
     else:
         rel.ok("os %s documentos estao prontos para o RAG: cada um com dono, origem e permissao" % _fmt(esperado_docs))
 
 
 def e10(rel):
     # o desenho usa as MEDICOES do aluno: a decisao tem que ser coerente com o que ele mediu
-    formato = _exige_resposta(rel, 10, "formato", "grave o formato de tabela escolhido para o lakehouse (ex.: delta)")
-    part = _exige_resposta(rel, 10, "particionar_gold_por", "grave por qual coluna particionar a gold (ex.: uf)")
-    ganho = _exige_resposta(rel, 10, "ganho_compactacao", "grave o ganho de compactacao que voce mediu (antes / depois)")
+    formato = _exige_resposta(rel, 10, "formato", "é o formato de tabela escolhido para o lakehouse")
+    part = _exige_resposta(rel, 10, "particionar_gold_por", "é a coluna que particiona a gold")
+    ganho = _exige_resposta(rel, 10, "ganho_compactacao", "é o ganho de compactacao que voce mediu (antes / depois)")
     if None in (formato, part, ganho):
         return
     rel.ok("o desenho registra formato '%s' e particionamento por '%s'" % (formato, part))

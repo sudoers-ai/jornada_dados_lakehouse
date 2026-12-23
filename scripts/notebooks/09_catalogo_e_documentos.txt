@@ -10,33 +10,55 @@ disciplina de RAG.
 from liga import lago, sql, responder, conferir
 import pandas as pd
 === md
-## 9.1 O catálogo técnico das tabelas
+## 9.1 As tabelas do lago
 
-Cada tabela do lago ganha dono, versão (a versão Delta atual) e permissão.
+Cada tabela do catálogo precisa de dono, versão (a versão Delta atual) e permissão.
 === code
 tabelas = ["bronze/pedidos", "silver/pedidos", "gold/faturamento_dia", "gold/faturamento_part"]
-donos = {"bronze/pedidos": "engenharia", "silver/pedidos": "engenharia",
-         "gold/faturamento_dia": "analytics", "gold/faturamento_part": "analytics"}
-permissoes = {"bronze/pedidos": "interno", "silver/pedidos": "interno",
-              "gold/faturamento_dia": "publico", "gold/faturamento_part": "publico"}
-catalogo = pd.DataFrame([{"tabela": t, "dono": donos[t], "versao": lago.versao(t),
-                          "permissao": permissoes[t]} for t in tabelas])
-lago.escrever("governanca/catalogo", catalogo, mode="overwrite")
-print(catalogo.to_string(index=False))
+versoes = {t: lago.versao(t) for t in tabelas if lago.existe(t)}
+for t in tabelas:
+    print(t, "| versao", versoes[t] if t in versoes else "ainda não existe (volte na etapa dela)")
 === md
-## 9.2 Os documentos governados (prontos para RAG)
+## 9.2 Os documentos da loja
 
-Cada documento da loja ganha dono, origem e permissão. O de privacidade (que fala de CPF)
-é **restrito**.
+Cada documento também ganha dono, origem e permissão antes de ir para o RAG.
 === code
 docs = sql("SELECT id, titulo, origem FROM lab.documento ORDER BY id")
-perm = {1: "publico", 2: "publico", 3: "publico", 4: "interno", 5: "publico", 6: "restrito"}
-dono = {"juridico": "juridico", "produto": "produto", "suporte": "suporte"}
-docs["dono"] = docs["origem"].map(dono)
-docs["permissao"] = docs["id"].map(perm)
-lago.escrever("governanca/documentos", docs, mode="overwrite")
-print(docs[["id", "titulo", "permissao"]].to_string(index=False))
+docs["dono"] = docs["origem"]        # o dono de cada documento é o time de onde ele veio
+print(docs[["id", "titulo", "dono"]].to_string(index=False))
 === md
 ## ✍️ Sua vez
+
+Você decide quem cuida e quem pode ver. As permissões são três: `"publico"`, `"interno"` e
+`"restrito"`. Pense em quem pode ver cada coisa: dado de trabalho não é vitrine, e o que
+fala de dado pessoal pede mais cuidado. Preencha os três dicionários:
+
+- `donos`: o time responsável por cada uma das 4 tabelas, no formato `{"bronze/pedidos": "time", ...}`;
+- `permissoes`: a permissão de cada uma das 4 tabelas, no mesmo formato;
+- `permissao_doc`: a permissão de cada documento, pelo `id`, no formato `{1: "...", 2: "...", ...}`.
+=== code
+# SUA VEZ (etapa 9): dono e permissão das 4 tabelas, e a permissão de cada documento
+donos = {}
+permissoes = {}
+permissao_doc = {}
+=== code
+faltam = [t for t in tabelas if t not in versoes or not donos.get(t) or not permissoes.get(t)]
+if faltam:
+    print("o catálogo ainda não foi gravado; falta tabela, dono ou permissão em:", ", ".join(faltam))
+else:
+    catalogo = pd.DataFrame([{"tabela": t, "dono": donos[t], "versao": versoes[t],
+                              "permissao": permissoes[t]} for t in tabelas])
+    lago.escrever("governanca/catalogo", catalogo, mode="overwrite")
+    print(catalogo.to_string(index=False))
+
+sem = [int(i) for i in docs["id"] if not permissao_doc.get(int(i))]
+if sem:
+    print("os documentos ainda não foram gravados; falta a permissão dos ids:", sem)
+else:
+    docs["permissao"] = [permissao_doc[int(i)] for i in docs["id"]]
+    lago.escrever("governanca/documentos", docs, mode="overwrite")
+    print(docs[["id", "titulo", "permissao"]].to_string(index=False))
+=== md
+## A prova
 === code
 conferir(9)

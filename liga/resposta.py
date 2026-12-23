@@ -14,7 +14,11 @@ from liga.banco import conexao
 
 
 def responder(etapa, chave, valor):
-    """Grava (ou atualiza) uma resposta sua."""
+    """Grava (ou atualiza) uma resposta sua. Vazio (None) nao grava nada."""
+    if valor is None or (isinstance(valor, str) and not valor.strip()):
+        print("  nada gravado: %s (etapa %s) ainda está vazio. Preencha a célula «Sua vez» e rode de novo."
+              % (chave, etapa))
+        return
     num = txt = None
     try:
         num = float(valor)

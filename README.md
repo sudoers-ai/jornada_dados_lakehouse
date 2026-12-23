@@ -48,8 +48,10 @@ Voltando depois? `make status` mostra onde você parou.
 
 ## A trilha (10 etapas)
 
-Cada etapa tem um notebook em `notebooks/` e um roteiro em `trilha/`. A prova de cada uma é
-`make conferir e=N`: ela olha o estado do lago e do DW, não o que você digitou.
+Cada etapa tem um notebook em `notebooks/` e um roteiro em `trilha/`. A aula vem pronta, e
+cada notebook deixa uma parte para você escrever, na célula que começa com `# SUA VEZ`. A
+prova de cada etapa é `make conferir e=N`: ela olha o estado do lago, do DW e as respostas
+que o seu código gravou.
 
 | # | Etapa | Roteiro |
 |---|---|---|

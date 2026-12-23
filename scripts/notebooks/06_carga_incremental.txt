@@ -10,39 +10,62 @@ mesmo resultado.
 from liga import lago, sql, responder, conferir
 import pandas as pd, pyarrow as pa
 
-silver = lago.ler("silver/pedidos")
-silver["dia"] = pd.to_datetime(silver["dt_pedido"]).dt.date.astype(str)
-ultimo = sorted(silver["dia"].unique())[-1]
-print("dia da carga incremental:", ultimo)
+silver = lago.ler_da_etapa("silver/pedidos", 3)
+ultimo = None
+if silver is not None:
+    silver["dia"] = pd.to_datetime(silver["dt_pedido"]).dt.date.astype(str)
+    ultimo = sorted(silver["dia"].unique())[-1]
+    print("dia da carga incremental:", ultimo)
 === md
 ## 6.1 Só o último dia, via MERGE
 
-Recalcula a gold **apenas** do último dia e faz o upsert na tabela. As outras linhas nem
-são tocadas.
-=== code
-pagos_dia = silver[(silver["status"] == "pago") & (silver["dia"] == ultimo)]
-fatia = (pagos_dia.groupby(["dia", "uf"])
-         .agg(qtd_pedidos=("id_pedido", "count"), faturamento=("valor", "sum")).reset_index())
+Recalcule a gold **apenas** do último dia e faça o upsert na tabela. As outras linhas nem
+são tocadas. O MERGE compara cada linha nova (`source`) com as da tabela (`target`): se for
+a mesma, atualiza; se não existir, insere.
 
+## ✍️ Sua vez
+
+Preencha as duas variáveis:
+
+- `fatia`: a gold **só do dia `ultimo`**, com as mesmas colunas e a mesma regra da etapa 5;
+- `chave`: o texto que diz quando uma linha de `source` é a mesma linha de `target`, no
+  formato `"target.COLUNA = source.COLUNA AND ..."`, com as colunas que identificam uma
+  linha da gold.
+
+Se a chave estiver errada, o MERGE estraga linhas de outros dias. Nesse caso, rode de novo o
+notebook 05 para refazer a gold antes de tentar outra chave.
+=== code
+# SUA VEZ (etapa 6): a gold só do último dia e a condição do MERGE
+fatia = None
+chave = None
+=== code
 def merge_dia(fatia):
     t = lago.dt("gold/faturamento_dia")
     (t.merge(source=pa.Table.from_pandas(fatia, preserve_index=False),
-             predicate="target.dia = source.dia AND target.uf = source.uf",
+             predicate=chave,
              source_alias="source", target_alias="target")
        .when_matched_update_all().when_not_matched_insert_all().execute())
 
-merge_dia(fatia)
-print("processadas", len(fatia), "linhas (so o dia", ultimo + ") | gold agora na versao", lago.versao("gold/faturamento_dia"))
+linhas_processadas = None
+if fatia is None or chave is None:
+    print("faltam a fatia e a chave: preencha a célula «Sua vez» acima e rode de novo")
+elif not lago.existe("gold/faturamento_dia"):
+    print("falta a gold: faça a «Sua vez» da etapa 5 (notebooks/05_gold.ipynb)")
+else:
+    merge_dia(fatia)
+    linhas_processadas = len(fatia)
+    print("processadas", linhas_processadas, "linhas (so o dia", ultimo + ") | gold agora na versao", lago.versao("gold/faturamento_dia"))
 === md
 ## 6.2 Idempotência: rodar de novo não muda nada
 
-Rode o MERGE mais uma vez: como é upsert pela chave (dia, uf), o resultado é idêntico.
+Rode o MERGE mais uma vez: como é upsert pela chave da gold, o resultado é idêntico.
 === code
-antes = len(lago.ler("gold/faturamento_dia"))
-merge_dia(fatia)
-print("linhas antes:", antes, "| depois de rodar de novo:", len(lago.ler("gold/faturamento_dia")), "(igual)")
+if linhas_processadas is not None:
+    antes = len(lago.ler("gold/faturamento_dia"))
+    merge_dia(fatia)
+    print("linhas antes:", antes, "| depois de rodar de novo:", len(lago.ler("gold/faturamento_dia")), "(igual)")
 === md
-## ✍️ Sua vez
+## A prova
 === code
-responder(6, "linhas_processadas", len(fatia))
+responder(6, "linhas_processadas", linhas_processadas)
 conferir(6)
